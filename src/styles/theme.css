@@ -42,6 +42,10 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+html {
+  color-scheme: light;
+}
+
 .light {
   --background: #FAFBFF;
   --foreground: #0F172A;
@@ -114,6 +118,10 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -171,18 +179,21 @@
 
   html {
     font-size: var(--font-size);
+    scroll-behavior: smooth;
   }
 
   h1 {
     font-size: var(--text-2xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
+    text-wrap: balance;
   }
 
   h2 {
     font-size: var(--text-xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.5;
+    text-wrap: balance;
   }
 
   h3 {
@@ -215,18 +226,29 @@
     line-height: 1.5;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
-
   body {
     overflow-x: hidden;
     transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
   }
 
-  * {
-    transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  a,
+  button,
+  [role='button'],
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: rgba(0, 98, 255, 0.12);
+    touch-action: manipulation;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [role='button']:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid rgba(0, 98, 255, 0.45);
+    outline-offset: 2px;
   }
 
   /* Custom scrollbar for webkit browsers */
@@ -243,12 +265,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #3B82F6, #8B5CF6);
+    background: linear-gradient(180deg, #3B82F6, #0062ff);
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #2563EB, #7C3AED);
+    background: linear-gradient(180deg, #2563EB, #0050cf);
   }
 
   /* Light mode specific styles */
@@ -402,11 +424,6 @@
     animation: aurora 15s ease infinite;
   }
 
-  /* Smooth scroll */
-  html {
-    scroll-behavior: smooth;
-  }
-
   @keyframes twinkle {
     0%, 100% { opacity: 0.3; transform: scale(1); }
     50% { opacity: 1; transform: scale(1.2); }
@@ -442,6 +459,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {

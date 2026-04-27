@@ -1,9 +1,10 @@
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { VoiceWaveform } from './VoiceWaveform';
-import { Volume2, Mic, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { Volume2, Mic, X, Play, Pause, Square } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import type { IndustryType } from './IndustrySelector';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface LiveDemoSectionProps {
   industry: IndustryType;
@@ -52,51 +53,126 @@ const industryData = {
 };
 
 export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
-  const [waveformState, setWaveformState] = useState<'idle' | 'listening' | 'speaking'>('speaking');
-  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+  const [waveformState, setWaveformState] = useState<'idle' | 'listening' | 'speaking'>('idle');
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(-1);
+  const [demoMode, setDemoMode] = useState<'stopped' | 'running' | 'paused'>('stopped');
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const transcriptRef = useRef<HTMLDivElement>(null);
 
   const data = industryData[industry];
-  const displayedMessages = data.conversation.slice(0, currentMessageIndex + 1);
+  const displayedMessages = currentMessageIndex >= 0
+    ? data.conversation.slice(0, currentMessageIndex + 1)
+    : [];
+  const isConversationComplete = currentMessageIndex >= data.conversation.length - 1 && currentMessageIndex >= 0;
+
+  const handleStart = () => {
+    setDemoMode('running');
+    setWaveformState('speaking');
+    setCurrentMessageIndex((prev) => (prev < 0 ? 0 : prev));
+  };
+
+  const handlePause = () => {
+    setDemoMode('paused');
+    setWaveformState('idle');
+  };
+
+  const handleEnd = () => {
+    setDemoMode('stopped');
+    setWaveformState('idle');
+    setCurrentMessageIndex(-1);
+    setElapsedSeconds(0);
+  };
 
   useEffect(() => {
+    if (demoMode !== 'running') {
+      return;
+    }
+
     const states: Array<'idle' | 'listening' | 'speaking'> = ['speaking', 'listening', 'speaking', 'listening'];
     let currentIndex = 0;
 
     const interval = setInterval(() => {
       currentIndex = (currentIndex + 1) % states.length;
       setWaveformState(states[currentIndex]);
-    }, 3500);
+    }, prefersReducedMotion ? 4200 : 3500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [demoMode, prefersReducedMotion]);
 
   useEffect(() => {
+    if (demoMode !== 'running') {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, [demoMode]);
+
+  useEffect(() => {
+    if (demoMode !== 'running') {
+      return;
+    }
+
+    if (currentMessageIndex < 0) {
+      setCurrentMessageIndex(0);
+      return;
+    }
+
     if (currentMessageIndex < data.conversation.length - 1) {
       const timer = setTimeout(() => {
-        setCurrentMessageIndex(prev => prev + 1);
-      }, 3000);
+        setCurrentMessageIndex((prev) => prev + 1);
+      }, prefersReducedMotion ? 3600 : 3000);
+
       return () => clearTimeout(timer);
     }
-  }, [currentMessageIndex, data.conversation.length]);
+
+    setWaveformState('idle');
+  }, [currentMessageIndex, data.conversation.length, demoMode, prefersReducedMotion]);
+
+  useEffect(() => {
+    setDemoMode('stopped');
+    setWaveformState('idle');
+    setCurrentMessageIndex(-1);
+    setElapsedSeconds(0);
+  }, [industry]);
+
+  useEffect(() => {
+    const transcriptContainer = transcriptRef.current;
+    if (!transcriptContainer) {
+      return;
+    }
+
+    transcriptContainer.scrollTo({
+      top: transcriptContainer.scrollHeight,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [displayedMessages.length, prefersReducedMotion]);
 
   useEffect(() => {
     // Scroll to demo section
     const element = document.getElementById('live-demo');
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
-    <section id="live-demo" className="relative px-4 md:px-6 pt-4 md:pt-8 pb-16 md:pb-20">
+    <section id="live-demo" className="relative px-4 md:px-6 pt-4 md:pt-8 pb-16 md:pb-20 scroll-mt-28" aria-labelledby="live-demo-heading">
       <div className="relative z-10 max-w-4xl mx-auto w-full">
         {/* Close button */}
         <div className="flex justify-end mb-6">
           <button
+            type="button"
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200 text-gray-300 light:text-gray-700 hover:bg-white/10 light:hover:bg-gray-200 transition-all text-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200 text-gray-300 light:text-gray-700 hover:bg-white/10 light:hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors text-sm"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Close Demo</span>
             <span className="sm:hidden">Close</span>
           </button>
@@ -104,43 +180,109 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
 
         {/* Demo Card */}
         <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 40, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
           <GlassCard hover={false} className="p-4 md:p-8">
             {/* Header */}
             <div className="mb-6 md:mb-8">
-              <h3 className="text-xl md:text-2xl font-bold text-white light:text-gray-900 mb-2">{data.title}</h3>
+              <h3 id="live-demo-heading" className="text-xl md:text-2xl font-bold text-white light:text-gray-900 mb-2">{data.title}</h3>
               <p className="text-sm md:text-base text-gray-400 light:text-gray-600">{data.subtitle}</p>
             </div>
 
             {/* Call Status */}
-            <div className="flex items-center gap-3 mb-6 pb-6 border-b border-white/10 light:border-gray-200">
+            <div className="flex items-center gap-3 mb-6 pb-6 border-b border-white/10 light:border-gray-200" role="status" aria-live="polite">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-sm text-gray-300 light:text-gray-700 capitalize">{waveformState}</span>
+                <div
+                  className={`w-2.5 h-2.5 rounded-full ${demoMode === 'running'
+                    ? 'bg-green-500 animate-pulse shadow-[0_0_0_6px_rgba(34,197,94,0.18)]'
+                    : demoMode === 'paused'
+                      ? 'bg-amber-500'
+                      : 'bg-slate-400'
+                    }`}
+                />
+                <span className="text-sm text-gray-300 light:text-gray-700 capitalize">
+                  {demoMode === 'running' ? waveformState : demoMode}
+                </span>
               </div>
               <div className="h-4 w-px bg-white/10 light:bg-gray-300" />
-              <span className="text-sm text-gray-400 light:text-gray-600">Live Call</span>
+              <span className="text-sm text-gray-400 light:text-gray-600">Live Call Demo</span>
+              <div className="h-4 w-px bg-white/10 light:bg-gray-300" />
+              <span className="text-sm text-gray-400 light:text-gray-600 tabular-nums">
+                {new Date(elapsedSeconds * 1000).toISOString().slice(14, 19)}
+              </span>
+            </div>
+
+            {/* Progress */}
+            <div className="mb-6">
+              <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-gray-400">
+                <span>Conversation Progress</span>
+                <span>{Math.max(0, currentMessageIndex + 1)}/{data.conversation.length} lines</span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-[#0062ff] to-cyan-400"
+                  animate={{ width: `${Math.max(0, ((currentMessageIndex + 1) / data.conversation.length) * 100)}%` }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.35 }}
+                />
+              </div>
+            </div>
+
+            {/* Demo Controls */}
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <button
+                type="button"
+                onClick={handleStart}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0062ff] text-white text-sm font-medium hover:bg-[#0056e0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors"
+                aria-pressed={demoMode === 'running'}
+              >
+                <Play className="w-4 h-4" aria-hidden="true" />
+                {demoMode === 'paused' ? 'Resume Speaking' : 'Start Speaking'}
+              </button>
+              <button
+                type="button"
+                onClick={handlePause}
+                disabled={demoMode !== 'running'}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                aria-pressed={demoMode === 'paused'}
+              >
+                <Pause className="w-4 h-4" aria-hidden="true" />
+                Pause
+              </button>
+              <button
+                type="button"
+                onClick={handleEnd}
+                disabled={demoMode === 'stopped' && currentMessageIndex < 0}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <Square className="w-4 h-4" aria-hidden="true" />
+                End
+              </button>
             </div>
 
             {/* Waveform */}
-            <div className="mb-8 p-6 rounded-xl bg-gradient-to-br from-purple-950/30 to-blue-950/30 light:from-purple-100/50 light:to-blue-100/50 border border-purple-500/20 light:border-purple-300">
+            <div className="mb-8 p-6 rounded-xl bg-gradient-to-br from-blue-950/30 to-slate-950/30 light:from-blue-100/50 light:to-slate-100/60 border border-blue-500/20 light:border-blue-200">
               <div className="flex items-center gap-4 mb-4">
                 {waveformState === 'listening' ? (
-                  <Mic className="w-6 h-6 text-blue-400 light:text-blue-600 animate-pulse" />
+                  <Mic className="w-6 h-6 text-blue-400 light:text-blue-600 animate-pulse" aria-hidden="true" />
                 ) : (
-                  <Volume2 className="w-6 h-6 text-purple-400 light:text-purple-600 animate-pulse" />
+                  <Volume2 className="w-6 h-6 text-blue-400 light:text-blue-600 animate-pulse" aria-hidden="true" />
                 )}
                 <span className="text-white light:text-gray-900 text-sm">
-                  {waveformState === 'listening' ? 'Listening to customer...' : waveformState === 'speaking' ? 'AI Agent speaking...' : 'Idle'}
+                  {demoMode === 'stopped'
+                    ? 'Press Start to run the conversation'
+                    : waveformState === 'listening'
+                      ? 'Listening to customer...'
+                      : waveformState === 'speaking'
+                        ? 'AI Agent speaking...'
+                        : 'Demo paused'}
                 </span>
               </div>
               <div className="w-full h-24">
                 <VoiceWaveform
                   className="w-full h-full"
-                  isActive={true}
+                  isActive={demoMode === 'running'}
                   bars={80}
                   state={waveformState}
                 />
@@ -148,15 +290,20 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
             </div>
 
             {/* Live Transcript */}
-            <div className="space-y-4 max-h-96 overflow-y-auto">
+            <div ref={transcriptRef} className="space-y-4 max-h-96 overflow-y-auto pr-1" role="log" aria-live="polite" aria-relevant="additions text">
               <h4 className="text-white light:text-gray-900 text-sm font-medium mb-4">Live Transcript</h4>
+              {displayedMessages.length === 0 && (
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/20 p-4 text-sm text-slate-600 dark:text-gray-400">
+                  Start the demo to see the conversation flow in real time.
+                </div>
+              )}
               {displayedMessages.map((msg, idx) => (
                 <motion.div
                   key={idx}
-                  initial={{ opacity: 0, x: msg.role === 'ai' ? -30 : 30, y: 10 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: msg.role === 'ai' ? -30 : 30, y: 10 }}
                   animate={{ opacity: 1, x: 0, y: 0 }}
                   transition={{
-                    duration: 0.6,
+                    duration: prefersReducedMotion ? 0 : 0.6,
                     ease: [0.22, 1, 0.36, 1]
                   }}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
@@ -165,7 +312,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                     className={`
                       max-w-[80%] px-4 py-3 rounded-2xl
                       ${msg.role === 'ai'
-                        ? 'bg-gradient-to-br from-purple-600/20 to-blue-600/20 light:from-purple-50 light:to-blue-50 border border-purple-500/30 light:border-purple-200 text-white light:text-gray-900'
+                        ? 'bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-blue-50 light:to-slate-50 border border-blue-500/30 light:border-blue-200 text-white light:text-gray-900'
                         : 'bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200 text-gray-300 light:text-gray-700'
                       }
                     `}
@@ -179,17 +326,17 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
               ))}
 
               {/* Typing indicator */}
-              {currentMessageIndex < data.conversation.length - 1 && (
+              {demoMode === 'running' && currentMessageIndex >= 0 && currentMessageIndex < data.conversation.length - 1 && (
                 <motion.div
-                  initial={{ opacity: 0 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="flex justify-start"
                 >
-                  <div className="px-4 py-3 rounded-2xl bg-gradient-to-br from-purple-600/20 to-blue-600/20 light:from-purple-50 light:to-blue-50 border border-purple-500/30 light:border-purple-200">
+                  <div className="px-4 py-3 rounded-2xl bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-blue-50 light:to-slate-50 border border-blue-500/30 light:border-blue-200">
                     <div className="flex gap-1">
-                      <div className="w-2 h-2 rounded-full bg-purple-400 light:bg-purple-600 animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <div className="w-2 h-2 rounded-full bg-purple-400 light:bg-purple-600 animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <div className="w-2 h-2 rounded-full bg-purple-400 light:bg-purple-600 animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <div className="w-2 h-2 rounded-full bg-blue-400 light:bg-blue-600 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <div className="w-2 h-2 rounded-full bg-blue-400 light:bg-blue-600 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <div className="w-2 h-2 rounded-full bg-blue-400 light:bg-blue-600 animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 </motion.div>
@@ -199,7 +346,9 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
             {/* Info footer */}
             <div className="mt-8 pt-6 border-t border-white/10 light:border-gray-200">
               <p className="text-sm text-gray-400 light:text-gray-600 text-center">
-                This is a simulated demo showing AI capabilities
+                {isConversationComplete
+                  ? 'Conversation complete. You can pause or end, or start again anytime.'
+                  : 'This is a simulated demo showing AI capabilities'}
               </p>
             </div>
           </GlassCard>

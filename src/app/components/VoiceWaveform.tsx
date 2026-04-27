@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface VoiceWaveformProps {
   bars?: number;
@@ -14,6 +15,7 @@ export function VoiceWaveform({
   state = 'speaking'
 }: VoiceWaveformProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,10 +30,11 @@ export function VoiceWaveform({
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
 
     const width = canvas.getBoundingClientRect().width;
     const height = canvas.getBoundingClientRect().height;
@@ -41,6 +44,7 @@ export function VoiceWaveform({
 
     let animationId: number;
     let phase = 0;
+    let shimmerPhase = 0;
 
     const getAmplitude = (state: string) => {
       switch (state) {
@@ -55,6 +59,7 @@ export function VoiceWaveform({
       ctx.clearRect(0, 0, width, height);
 
       const baseAmplitude = getAmplitude(state);
+      const shimmerX = ((Math.sin(shimmerPhase) + 1) / 2) * width;
 
       for (let i = 0; i < bars; i++) {
         const x = i * (barWidth + gap);
@@ -74,11 +79,12 @@ export function VoiceWaveform({
         let amplitude = baseAmplitude;
 
         // Add random variation for speaking state
-        if (state === 'speaking') {
+        if (state === 'speaking' && isActive) {
           amplitude += Math.random() * 0.2;
         }
 
-        const barHeight = Math.abs(combinedWave) * amplitude * height;
+        const stateMultiplier = isActive ? 1 : 0.2;
+        const barHeight = Math.abs(combinedWave) * amplitude * height * stateMultiplier;
         const cappedHeight = Math.max(4, Math.min(barHeight, height));
 
         // Create gradient
@@ -89,15 +95,17 @@ export function VoiceWaveform({
           centerY + cappedHeight / 2
         );
 
-        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.8)');
-        gradient.addColorStop(0.5, 'rgba(139, 92, 246, 1)');
-        gradient.addColorStop(1, 'rgba(6, 182, 212, 0.8)');
+        const distanceToShimmer = Math.abs(x - shimmerX);
+        const shimmerBoost = Math.max(0.12, 1 - distanceToShimmer / (width * 0.45));
+        gradient.addColorStop(0, `rgba(37, 99, 235, ${0.55 * shimmerBoost})`);
+        gradient.addColorStop(0.5, `rgba(0, 98, 255, ${0.9 * shimmerBoost})`);
+        gradient.addColorStop(1, `rgba(14, 165, 233, ${0.6 * shimmerBoost})`);
 
         ctx.fillStyle = gradient;
 
         // Add glow effect
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#8B5CF6';
+        ctx.shadowBlur = isActive ? 9 : 2;
+        ctx.shadowColor = '#2563EB';
 
         // Draw rounded bar
         const radius = barWidth / 2;
@@ -113,13 +121,14 @@ export function VoiceWaveform({
       }
 
       // Update phase based on state
-      if (state === 'speaking') {
-        phase += 0.15;
-      } else if (state === 'listening') {
-        phase += 0.08;
+      if (state === 'speaking' && isActive) {
+        phase += prefersReducedMotion ? 0.08 : 0.15;
+      } else if (state === 'listening' && isActive) {
+        phase += prefersReducedMotion ? 0.05 : 0.08;
       } else {
-        phase += 0.04;
+        phase += prefersReducedMotion ? 0.015 : 0.03;
       }
+      shimmerPhase += prefersReducedMotion ? 0.015 : 0.04;
 
       animationId = requestAnimationFrame(animate);
     };
@@ -127,11 +136,12 @@ export function VoiceWaveform({
     animate();
 
     return () => {
+      window.removeEventListener('resize', resizeCanvas);
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
     };
-  }, [bars, isActive, state]);
+  }, [bars, isActive, state, prefersReducedMotion]);
 
   return <canvas ref={canvasRef} className={className} style={{ width: '100%', height: '100%' }} />;
 }

@@ -36,9 +36,9 @@ export function DemoSelector({ onSelectIndustry, onBack }: DemoSelectorProps) {
       icon: GraduationCap,
       title: 'Education',
       description: 'Enrollment assistance, course inquiries, and student support',
-      gradient: 'from-purple-500 to-indigo-500',
-      bgGradient: 'from-purple-500/20 to-indigo-500/20',
-      lightBgGradient: 'from-purple-50 to-indigo-50',
+      gradient: 'from-indigo-500 to-blue-500',
+      bgGradient: 'from-indigo-500/20 to-blue-500/20',
+      lightBgGradient: 'from-indigo-50 to-blue-50',
       context: 'Educational institution handling student inquiries and enrollments',
     },
   ];
@@ -65,10 +65,10 @@ export function DemoSelector({ onSelectIndustry, onBack }: DemoSelectorProps) {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-center mb-16"
         >
-          <h2 className="text-5xl md:text-6xl mb-6 bg-gradient-to-r from-white via-purple-200 to-cyan-200 light:from-[#8B5E3C] light:via-[#D97706] light:to-[#F59E0B] bg-clip-text text-transparent leading-tight">
+          <h2 className="text-5xl md:text-6xl mb-6 bg-gradient-to-r from-[#0f172a] via-[#0062ff] to-[#0ea5e9] dark:from-white dark:via-blue-300 dark:to-cyan-200 bg-clip-text text-transparent leading-tight">
             Choose Your Industry
           </h2>
-          <p className="text-xl text-gray-300 light:text-gray-700 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-600 dark:text-gray-300 max-w-2xl mx-auto">
             Experience our AI voice agent in action with industry-specific scenarios
           </p>
         </motion.div>
@@ -114,9 +114,9 @@ export function DemoSelector({ onSelectIndustry, onBack }: DemoSelectorProps) {
                     </p>
 
                     {/* Context badge */}
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200">
-                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                      <span className="text-sm text-gray-300 light:text-gray-700">Ready to demo</span>
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-white/5 border border-blue-200 dark:border-white/10">
+                      <ArrowRight className="w-3.5 h-3.5 text-[#0062ff]" />
+                      <span className="text-sm text-[#0062ff] dark:text-blue-300">Start demo</span>
                     </div>
 
                     {/* Arrow indicator */}

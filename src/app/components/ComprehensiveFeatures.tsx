@@ -79,7 +79,7 @@ const features = [
 
 export function ComprehensiveFeatures() {
   return (
-    <section className="relative py-24 md:py-32 px-4 md:px-6" id="features" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }}>
+    <section className="relative py-16 md:py-32 px-4 md:px-6 scroll-mt-28" id="features" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }} aria-labelledby="features-heading">
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -87,30 +87,30 @@ export function ComprehensiveFeatures() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16 md:mb-20"
+          className="text-center mb-10 md:mb-20"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="inline-block px-4 py-2 rounded-full bg-purple-500/10 light:bg-blue-500/10 border border-purple-500/20 light:border-blue-500/20 mb-6"
+            className="inline-block px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-6"
           >
-            <span className="text-sm font-semibold text-purple-300 light:text-blue-600">
+            <span className="text-sm font-semibold text-[#0062ff] dark:text-blue-300">
               Powerful Features
             </span>
           </motion.div>
 
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-white light:from-gray-900 light:via-blue-600 light:to-gray-900 bg-clip-text text-transparent">
+          <h2 id="features-heading" className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-[#0f172a] via-[#0062ff] to-[#0ea5e9] dark:from-white dark:via-blue-300 dark:to-cyan-200 bg-clip-text text-transparent text-balance">
             Everything You Need to Scale
           </h2>
-          <p className="text-lg md:text-xl text-gray-400 light:text-gray-600 max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl text-slate-600 dark:text-gray-400 max-w-3xl mx-auto">
             Built for enterprise performance with features that drive real business results
           </p>
         </motion.div>
 
         {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
@@ -122,23 +122,23 @@ export function ComprehensiveFeatures() {
               className="group relative"
             >
               {/* Glass Card */}
-              <div className="relative h-full p-6 md:p-8 rounded-2xl bg-white/5 light:bg-white/80 backdrop-blur-sm border border-white/10 light:border-gray-200 hover:bg-white/10 light:hover:bg-white hover:border-purple-500/30 light:hover:border-blue-300 transition-all duration-300 overflow-hidden">
+              <div className="relative h-full p-5 md:p-8 rounded-xl md:rounded-2xl bg-white/85 dark:bg-white/5 backdrop-blur-sm border border-slate-200 dark:border-white/10 hover:bg-white dark:hover:bg-white/10 hover:border-blue-300 transition-colors duration-300 overflow-hidden">
                 {/* Gradient Overlay on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 to-blue-500/0 group-hover:from-purple-500/5 group-hover:to-blue-500/5 light:group-hover:from-blue-500/5 light:group-hover:to-purple-500/5 transition-all duration-300" />
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-opacity duration-300" />
 
                 <div className="relative z-10">
                   {/* Icon */}
-                  <div className="mb-4 inline-flex p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 light:from-blue-500/20 light:to-purple-500/20 border border-purple-500/30 light:border-blue-500/30 group-hover:scale-110 transition-transform duration-300">
-                    <feature.icon className="w-6 h-6 text-purple-300 light:text-blue-600" />
+                  <div className="mb-3 md:mb-4 inline-flex p-2.5 md:p-3 rounded-lg md:rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                    <feature.icon className="w-5 h-5 md:w-6 md:h-6 text-[#0062ff] dark:text-blue-300" aria-hidden="true" />
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl font-semibold mb-3 text-white light:text-gray-900 group-hover:text-purple-300 light:group-hover:text-blue-600 transition-colors duration-300">
+                  <h3 className="text-lg md:text-xl font-semibold mb-2.5 md:mb-3 text-slate-900 dark:text-white group-hover:text-[#0062ff] transition-colors duration-300">
                     {feature.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-gray-400 light:text-gray-600 leading-relaxed">
+                  <p className="text-[0.95rem] md:text-base text-slate-600 dark:text-gray-400 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
@@ -169,10 +169,10 @@ export function ComprehensiveFeatures() {
               transition={{ duration: 0.4, delay: index * 0.1 }}
               className="text-center"
             >
-              <div className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 light:from-blue-600 light:to-purple-600 bg-clip-text text-transparent mb-2">
+              <div className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-[#0062ff] to-cyan-500 bg-clip-text text-transparent mb-2">
                 {stat.value}
               </div>
-              <div className="text-sm md:text-base text-gray-400 light:text-gray-600">
+              <div className="text-sm md:text-base text-slate-600 dark:text-gray-400">
                 {stat.label}
               </div>
             </motion.div>

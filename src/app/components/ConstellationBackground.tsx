@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 export function ConstellationBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { theme } = useTheme();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -12,9 +14,16 @@ export function ConstellationBackground() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let logicalWidth = window.innerWidth;
+    let logicalHeight = window.innerHeight;
+
     const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      logicalWidth = window.innerWidth;
+      logicalHeight = window.innerHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(logicalWidth * ratio);
+      canvas.height = Math.floor(logicalHeight * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
     resizeCanvas();
@@ -32,27 +41,35 @@ export function ConstellationBackground() {
     }
 
     const stars: Star[] = [];
-    const starCount = 120;
+    const area = window.innerWidth * window.innerHeight;
+    const densityFactor = prefersReducedMotion ? 0.000035 : 0.000055;
+    const starCount = Math.max(35, Math.min(120, Math.round(area * densityFactor)));
     const maxDistance = 150;
 
     // Create stars
     for (let i = 0; i < starCount; i++) {
       stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
+        x: Math.random() * logicalWidth,
+        y: Math.random() * logicalHeight,
+        vx: (Math.random() - 0.5) * (prefersReducedMotion ? 0.14 : 0.28),
+        vy: (Math.random() - 0.5) * (prefersReducedMotion ? 0.14 : 0.28),
         radius: Math.random() * 2 + 1,
         opacity: Math.random() * 0.5 + 0.5,
         twinkle: Math.random() * Math.PI * 2,
-        twinkleSpeed: Math.random() * 0.02 + 0.01,
+        twinkleSpeed: Math.random() * (prefersReducedMotion ? 0.007 : 0.016) + 0.005,
       });
     }
 
     let animationId: number;
+    let isDocumentHidden = false;
 
     const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (isDocumentHidden) {
+        animationId = requestAnimationFrame(animate);
+        return;
+      }
+
+      ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
       // Update and draw stars
       stars.forEach((star, i) => {
@@ -65,12 +82,12 @@ export function ConstellationBackground() {
         star.y += star.vy;
 
         // Bounce off edges
-        if (star.x < 0 || star.x > canvas.width) star.vx *= -1;
-        if (star.y < 0 || star.y > canvas.height) star.vy *= -1;
+        if (star.x < 0 || star.x > logicalWidth) star.vx *= -1;
+        if (star.y < 0 || star.y > logicalHeight) star.vy *= -1;
 
         // Keep in bounds
-        star.x = Math.max(0, Math.min(canvas.width, star.x));
-        star.y = Math.max(0, Math.min(canvas.height, star.y));
+        star.x = Math.max(0, Math.min(logicalWidth, star.x));
+        star.y = Math.max(0, Math.min(logicalHeight, star.y));
 
         // Draw constellation lines
         stars.slice(i + 1).forEach((otherStar) => {
@@ -79,11 +96,11 @@ export function ConstellationBackground() {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < maxDistance) {
-            const opacity = (1 - distance / maxDistance) * (theme === 'dark' ? 0.3 : 0.2);
+            const opacity = (1 - distance / maxDistance) * (theme === 'dark' ? 0.3 : 0.08);
             ctx.beginPath();
             ctx.strokeStyle = theme === 'dark'
               ? `rgba(168, 85, 247, ${opacity})`
-              : `rgba(100, 116, 139, ${opacity})`;
+              : `rgba(59, 130, 246, ${opacity})`;
             ctx.lineWidth = 0.5;
             ctx.moveTo(star.x, star.y);
             ctx.lineTo(otherStar.x, otherStar.y);
@@ -105,7 +122,7 @@ export function ConstellationBackground() {
           0.5,
           theme === 'dark'
             ? `rgba(168, 85, 247, ${star.opacity * twinkleEffect * 0.6})`
-            : `rgba(59, 130, 246, ${star.opacity * twinkleEffect * 0.35})`
+            : `rgba(59, 130, 246, ${star.opacity * twinkleEffect * 0.18})`
         );
         gradient.addColorStop(1, theme === 'dark' ? 'rgba(168, 85, 247, 0)' : 'rgba(59, 130, 246, 0)');
 
@@ -122,20 +139,26 @@ export function ConstellationBackground() {
       animationId = requestAnimationFrame(animate);
     };
 
+    const handleVisibilityChange = () => {
+      isDocumentHidden = document.hidden;
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
     animate();
 
     return () => {
       window.removeEventListener('resize', resizeCanvas);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
     };
-  }, [theme]);
+  }, [theme, prefersReducedMotion]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none opacity-70 light:opacity-35"
+      className="fixed inset-0 pointer-events-none opacity-70 light:opacity-18"
       style={{ zIndex: 1 }}
     />
   );

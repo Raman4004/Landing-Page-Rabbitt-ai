@@ -1,14 +1,51 @@
 import { Navigation } from '../components/Navigation';
-import { Footer } from '../components/Footer';
 import { PremiumBackground } from '../components/PremiumBackground';
-import { ConstellationBackground } from '../components/ConstellationBackground';
-import { WhiteParticles } from '../components/WhiteParticles';
 import { motion } from 'motion/react';
 import { Calendar, Clock, ArrowRight, TrendingUp, Sparkles } from 'lucide-react';
 import image28 from '../../imports/image-28.png';
 import image29 from '../../imports/image-29.png';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { useTheme } from '../contexts/ThemeContext';
+import { useIsMobile } from '../components/ui/use-mobile';
+import { lazy, Suspense } from 'react';
+
+const Footer = lazy(() =>
+  import('../components/Footer').then((mod) => ({ default: mod.Footer }))
+);
+const ConstellationBackground = lazy(() =>
+  import('../components/ConstellationBackground').then((mod) => ({ default: mod.ConstellationBackground }))
+);
+const WhiteParticles = lazy(() =>
+  import('../components/WhiteParticles').then((mod) => ({ default: mod.WhiteParticles }))
+);
 
 export function BlogPage() {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const { theme } = useTheme();
+  const isMobile = useIsMobile();
+  const showEnhancedEffects = !isMobile && !prefersReducedMotion;
+
+  usePageMeta({
+    title: 'Rabbitt AI Blog | Voice AI Insights, Guides, and Case Studies',
+    description:
+      'Read Rabbitt AI blog posts on conversational AI strategy, enterprise voice automation, implementation guides, and customer support case studies.',
+    path: '/blog',
+    type: 'article',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'Rabbitt AI Blog',
+      description:
+        'Insights, updates, and implementation guides on AI voice agents and enterprise conversational automation.',
+      publisher: {
+        '@type': 'Organization',
+        name: 'Rabbitt AI',
+      },
+      url: 'https://rabbittai.com/blog',
+    },
+  });
+
   const featuredPost = {
     title: 'The Future of AI Voice Agents in Customer Service',
     excerpt: 'Discover how AI-powered voice agents are revolutionizing customer interactions with natural conversations, instant responses, and seamless integrations.',
@@ -77,30 +114,41 @@ export function BlogPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0416] light:bg-white text-white light:text-gray-900 overflow-x-hidden transition-colors duration-500 relative">
+      <a
+        href="#blog-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-md focus:bg-white focus:text-slate-900 focus:shadow-lg focus:outline focus:outline-2 focus:outline-[#0062ff]"
+      >
+        Skip to main content
+      </a>
+
       {/* Premium Backgrounds */}
       <PremiumBackground />
-      <ConstellationBackground />
-      <WhiteParticles />
+      {showEnhancedEffects && (
+        <Suspense fallback={null}>
+          <ConstellationBackground />
+          {theme === 'dark' && <WhiteParticles />}
+        </Suspense>
+      )}
 
       <div className="relative z-10">
         <Navigation />
 
-        <main className="pt-32 pb-20 px-4 md:px-6">
+        <main id="blog-main-content" tabIndex={-1} className="pt-32 pb-20 px-4 md:px-6">
           <div className="max-w-7xl mx-auto">
             {/* Header */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.8 }}
               className="text-center mb-16 md:mb-20"
             >
               <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 light:bg-blue-50/80 border border-white/10 light:border-blue-200 backdrop-blur-sm mb-6">
-                <Sparkles className="w-5 h-5 text-purple-400 light:text-blue-600" />
+                <Sparkles className="w-5 h-5 text-purple-400 light:text-blue-600" aria-hidden="true" />
                 <span className="text-sm md:text-base text-gray-300 light:text-blue-700 font-medium">
                   Insights & Updates
                 </span>
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-white light:from-gray-900 light:via-blue-600 light:to-gray-900 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-white light:from-gray-900 light:via-blue-600 light:to-gray-900 bg-clip-text text-transparent text-balance">
                 Rabbitt AI Blog
               </h1>
               <p className="text-lg md:text-xl text-gray-400 light:text-gray-600 max-w-3xl mx-auto">
@@ -110,9 +158,9 @@ export function BlogPage() {
 
             {/* Featured Post */}
             <motion.article
-              initial={{ opacity: 0, y: 30 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: prefersReducedMotion ? 0 : 0.2 }}
               className="mb-20 group cursor-pointer"
             >
               <div className="relative overflow-hidden rounded-3xl bg-white/5 light:bg-white/80 backdrop-blur-xl border border-white/10 light:border-gray-200 p-1">
@@ -120,6 +168,10 @@ export function BlogPage() {
                   <img
                     src={featuredPost.image}
                     alt={featuredPost.title}
+                    width={1600}
+                    height={900}
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
@@ -137,11 +189,11 @@ export function BlogPage() {
                     </p>
                     <div className="flex items-center gap-6 text-sm text-gray-400">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
+                        <Calendar className="w-4 h-4" aria-hidden="true" />
                         <span>{featuredPost.date}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4" />
+                        <Clock className="w-4 h-4" aria-hidden="true" />
                         <span>{featuredPost.readTime}</span>
                       </div>
                     </div>
@@ -155,16 +207,20 @@ export function BlogPage() {
               {blogPosts.map((post, index) => (
                 <motion.article
                   key={post.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.1 * index }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: prefersReducedMotion ? 0 : 0.1 * index }}
                   className="group cursor-pointer"
                 >
-                  <div className="h-full rounded-2xl bg-white/5 light:bg-white/80 backdrop-blur-xl border border-white/10 light:border-gray-200 overflow-hidden transition-all duration-300 hover:border-purple-400/50 light:hover:border-blue-400/50 hover:shadow-2xl hover:shadow-purple-500/20 light:hover:shadow-blue-500/20">
+                  <div className="h-full rounded-2xl bg-white/5 light:bg-white/80 backdrop-blur-xl border border-white/10 light:border-gray-200 overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-purple-400/50 light:hover:border-blue-400/50 hover:shadow-2xl hover:shadow-purple-500/20 light:hover:shadow-blue-500/20">
                     <div className="relative h-56 overflow-hidden">
                       <img
                         src={post.image}
                         alt={post.title}
+                        width={1200}
+                        height={800}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       <div className="absolute top-4 left-4">
@@ -183,11 +239,11 @@ export function BlogPage() {
                       <div className="flex items-center justify-between pt-4 border-t border-white/10 light:border-gray-200">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 text-xs text-gray-500 light:text-gray-500">
-                            <Calendar className="w-3 h-3" />
+                            <Calendar className="w-3 h-3" aria-hidden="true" />
                             <span>{post.date}</span>
                           </div>
                           <div className="flex items-center gap-2 text-xs text-gray-500 light:text-gray-500">
-                            <Clock className="w-3 h-3" />
+                            <Clock className="w-3 h-3" aria-hidden="true" />
                             <span>{post.readTime}</span>
                           </div>
                         </div>
@@ -195,7 +251,7 @@ export function BlogPage() {
                           whileHover={{ x: 5 }}
                           className="text-purple-400 light:text-blue-600"
                         >
-                          <ArrowRight className="w-5 h-5" />
+                          <ArrowRight className="w-5 h-5" aria-hidden="true" />
                         </motion.div>
                       </div>
                     </div>
@@ -206,15 +262,15 @@ export function BlogPage() {
 
             {/* Newsletter Section */}
             <motion.section
-              initial={{ opacity: 0, y: 30 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: prefersReducedMotion ? 0 : 0.4 }}
               className="mt-20 md:mt-24"
             >
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600/20 to-blue-600/20 light:from-blue-600/20 light:to-purple-600/20 backdrop-blur-xl border border-white/10 light:border-gray-200 p-12 md:p-16 text-center">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(139,92,246,0.1),transparent_50%)]" />
                 <div className="relative z-10">
-                  <TrendingUp className="w-12 h-12 mx-auto mb-6 text-purple-400 light:text-blue-600" />
+                  <TrendingUp className="w-12 h-12 mx-auto mb-6 text-purple-400 light:text-blue-600" aria-hidden="true" />
                   <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white light:text-gray-900">
                     Subscribe to Our Newsletter
                   </h2>
@@ -225,9 +281,12 @@ export function BlogPage() {
                     <input
                       type="email"
                       placeholder="Enter your email"
-                      className="flex-1 px-6 py-4 rounded-xl bg-white/10 light:bg-white border border-white/20 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-400 light:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 light:focus:ring-blue-500 backdrop-blur-sm"
+                      autoComplete="email"
+                      spellCheck={false}
+                      inputMode="email"
+                      className="flex-1 px-6 py-4 rounded-xl bg-white/10 light:bg-white border border-white/20 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-400 light:placeholder-gray-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] backdrop-blur-sm"
                     />
-                    <button className="px-8 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 light:from-blue-600 light:to-purple-600 text-white font-semibold hover:shadow-2xl hover:shadow-purple-500/30 light:hover:shadow-blue-500/30 transition-all duration-300">
+                    <button className="px-8 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 light:from-blue-600 light:to-purple-600 text-white font-semibold hover:shadow-2xl hover:shadow-purple-500/30 light:hover:shadow-blue-500/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-[box-shadow] duration-300">
                       Subscribe
                     </button>
                   </div>
@@ -237,7 +296,9 @@ export function BlogPage() {
           </div>
         </main>
 
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
     </div>
   );

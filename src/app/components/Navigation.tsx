@@ -1,109 +1,113 @@
 import { motion } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
 import { Sun, Moon, Menu, X } from 'lucide-react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useState } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { BrandLogo } from './BrandLogo';
 
 export function Navigation() {
   const { theme, toggleTheme } = useTheme();
-  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
-  const navLinkClass = 'px-5 py-2 rounded-lg text-sm font-medium text-gray-200 light:text-gray-700 hover:bg-white/10 light:hover:bg-gray-100 transition-all duration-200';
-  const mobileNavLinkClass = 'w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-gray-200 light:text-gray-700 hover:bg-white/10 light:hover:bg-gray-100 transition-all duration-200';
+  const navLinkClass = 'px-3 py-1.5 rounded-lg text-sm md:text-[15px] font-semibold text-slate-600 dark:text-gray-200 hover:text-[#0062ff] dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200';
+  const mobileNavLinkClass = 'w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-gray-200 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-[#0062ff] dark:hover:text-blue-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200';
 
   return (
     <motion.nav
-      initial={{ opacity: 0, y: -20 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className="fixed top-0 left-0 right-0 z-50 px-4 md:px-6 py-4"
+      transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: 'easeOut' }}
+      className="fixed top-0 left-0 right-0 z-50 px-4 md:px-6 py-3 md:py-3.5"
+      aria-label="Primary navigation"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between rounded-2xl md:rounded-full border border-white/15 light:border-white/80 bg-[#0a0416]/45 light:bg-white/55 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,23,0.2)] light:shadow-[0_10px_35px_rgba(168,85,247,0.12)] px-4 md:px-6 py-3">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <Link to="/" className="text-xl md:text-2xl font-bold">
-            <span className="bg-gradient-to-r from-purple-400 to-blue-400 light:from-blue-600 light:to-purple-600 bg-clip-text text-transparent">
-              Rabbitt AI
-            </span>
-          </Link>
-        </motion.div>
+      <div className="max-w-7xl mx-auto rounded-2xl md:rounded-full border border-slate-200/80 dark:border-white/15 bg-white/85 dark:bg-[#0a0416]/45 backdrop-blur-xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_30px_rgba(2,6,23,0.2)] px-4 md:px-6 py-2.5 md:py-3">
+        <div className="relative flex items-center justify-between gap-3">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: prefersReducedMotion ? 0 : 0.2 }}
+            className="relative z-[2]"
+          >
+            <BrandLogo size="md" />
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="hidden md:flex items-center gap-1"
-        >
-          <a href="#features" className={navLinkClass}>
-            Features
-          </a>
-          <a href="#industry-selector" className={navLinkClass}>
-            Demo
-          </a>
-          <Link to="/blog">
-            <span className={navLinkClass}>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: prefersReducedMotion ? 0 : 0.3 }}
+            className="hidden md:flex items-center justify-center gap-1.5 absolute left-1/2 -translate-x-1/2 z-[1]"
+          >
+            <Link to="/#features" className={navLinkClass}>
+              Features
+            </Link>
+            <Link to="/#industry-selector" className={navLinkClass}>
+              Demo
+            </Link>
+            <Link to="/blog" className={navLinkClass}>
               Blog
-            </span>
-          </Link>
-          <a href="#contact" className={navLinkClass}>
-            Contact
-          </a>
-        </motion.div>
+            </Link>
+            <Link to="/#contact" className={navLinkClass}>
+              Contact
+            </Link>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex items-center gap-3 md:gap-4"
-        >
-          <button
-            onClick={toggleTheme}
-            className="w-10 h-10 rounded-lg bg-white/10 light:bg-white/80 border border-white/20 light:border-indigo-100 flex items-center justify-center hover:bg-white/20 light:hover:bg-white transition-all duration-200"
-            aria-label="Toggle theme"
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: prefersReducedMotion ? 0 : 0.2 }}
+            className="flex items-center justify-end gap-1.5 md:gap-2 relative z-[2]"
           >
-            {theme === 'dark' ? (
-              <Sun className="w-5 h-5 text-gray-200" />
-            ) : (
-              <Moon className="w-5 h-5 text-gray-700" />
-            )}
-          </button>
-          <button className="hidden sm:block text-sm text-gray-200 light:text-gray-700 hover:text-white light:hover:text-gray-900 transition-all duration-200 px-4 py-2 font-medium">
-            Sign In
-          </button>
-          <button className="hidden min-[430px]:block text-xs sm:text-sm px-4 sm:px-6 md:px-8 py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold hover:from-indigo-700 hover:to-blue-700 transition-all duration-200 shadow-lg shadow-blue-900/20">
-            Get Started
-          </button>
-          <button
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden w-10 h-10 rounded-lg bg-white/10 light:bg-white/80 border border-white/20 light:border-indigo-100 flex items-center justify-center hover:bg-white/20 light:hover:bg-white transition-all duration-200"
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-gray-200 light:text-gray-700" />
-            ) : (
-              <Menu className="w-5 h-5 text-gray-200 light:text-gray-700" />
-            )}
-          </button>
-        </motion.div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-[18px] h-[18px] text-gray-200" aria-hidden="true" />
+              ) : (
+                <Moon className="w-[18px] h-[18px] text-slate-700" aria-hidden="true" />
+              )}
+            </button>
+            <Link to="/#contact" className="hidden sm:block text-sm md:text-[15px] text-slate-700 dark:text-gray-200 hover:text-[#0062ff] dark:hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200 px-2.5 py-1.5 font-medium rounded-md">
+              Sign In
+            </Link>
+            <Link to="/#contact" className="hidden min-[430px]:block text-sm md:text-[15px] px-3.5 sm:px-5 md:px-6 py-2 md:py-2.5 rounded-lg bg-[#0062ff] text-white font-semibold hover:bg-[#0056e0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200 shadow-lg shadow-blue-700/20">
+              Get Started
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden w-9 h-9 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-menu"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-[18px] h-[18px] text-slate-700 dark:text-gray-200" aria-hidden="true" />
+              ) : (
+                <Menu className="w-[18px] h-[18px] text-slate-700 dark:text-gray-200" aria-hidden="true" />
+              )}
+            </button>
+          </motion.div>
+        </div>
       </div>
 
       {mobileMenuOpen && (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="md:hidden mt-3 max-w-7xl mx-auto rounded-2xl border border-white/15 light:border-white/80 bg-[#0a0416]/70 light:bg-white/85 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,23,0.2)] light:shadow-[0_10px_35px_rgba(2,6,23,0.12)] p-3"
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+          className="md:hidden mt-2.5 max-w-7xl mx-auto rounded-2xl border border-slate-200 dark:border-white/15 bg-white/90 dark:bg-[#0a0416]/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,23,0.12)] p-2.5"
+          id="mobile-navigation-menu"
         >
           <div className="flex flex-col">
-            <a href="#features" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Features</a>
-            <a href="#industry-selector" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Demo</a>
+            <Link to="/#features" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Features</Link>
+            <Link to="/#industry-selector" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Demo</Link>
             <Link to="/blog" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Blog</Link>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Contact</a>
+            <Link to="/#contact" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Contact</Link>
           </div>
         </motion.div>
       )}

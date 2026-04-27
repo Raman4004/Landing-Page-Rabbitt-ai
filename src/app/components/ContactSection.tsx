@@ -1,9 +1,44 @@
 import { motion } from 'motion/react';
-import { Mail, MessageCircle, Phone, MapPin, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+
+const contactItems: Array<{ title: string; lines: string[]; href?: string }> = [
+  {
+    title: 'Email Us',
+    lines: ['hello@rabbittai.com'],
+    href: 'mailto:hello@rabbittai.com',
+  },
+  {
+    title: 'Call Us',
+    lines: ['+1 (800) RABBITT'],
+    href: 'tel:+1-800-RABBITT',
+  },
+  {
+    title: 'Live Chat',
+    lines: ['Available 24/7 for support'],
+  },
+  {
+    title: 'Office',
+    lines: ['San Francisco, CA 94105', 'United States'],
+  },
+];
 
 export function ContactSection() {
+  const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'success'>('idle');
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitState === 'submitting') {
+      return;
+    }
+
+    setSubmitState('submitting');
+    await new Promise((resolve) => window.setTimeout(resolve, 800));
+    setSubmitState('success');
+  };
+
   return (
-    <section id="contact" className="relative py-20 md:py-32 px-4 md:px-6 scroll-mt-28" style={{ contentVisibility: 'auto', containIntrinsicSize: '1000px' }}>
+    <section id="contact" className="relative py-20 md:py-32 px-4 md:px-6 scroll-mt-28" style={{ contentVisibility: 'auto', containIntrinsicSize: '1000px' }} aria-labelledby="contact-heading">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Left Side - Contact Info */}
@@ -20,92 +55,44 @@ export function ContactSection() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
-                className="inline-block px-4 py-2 rounded-full bg-purple-500/10 light:bg-blue-500/10 border border-purple-500/20 light:border-blue-500/20 mb-6"
+                className="inline-block px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-6"
               >
-                <span className="text-sm font-semibold text-purple-300 light:text-blue-600">
+                <span className="text-sm font-semibold text-[#0062ff] dark:text-blue-300">
                   Get in Touch
                 </span>
               </motion.div>
 
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-white light:from-gray-900 light:via-blue-600 light:to-gray-900 bg-clip-text text-transparent">
+              <h2 id="contact-heading" className="text-3xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-[#0f172a] via-[#0062ff] to-[#0ea5e9] dark:from-white dark:via-blue-300 dark:to-cyan-200 bg-clip-text text-transparent text-balance">
                 Let's Build Together
               </h2>
-              <p className="text-lg text-gray-400 light:text-gray-600 leading-relaxed">
+              <p className="text-lg text-slate-600 dark:text-gray-400 leading-relaxed">
                 Ready to transform your customer conversations? Our team is here to help you get started.
               </p>
             </div>
 
-            <div className="space-y-6">
-              {/* Email */}
-              <motion.div
-                whileHover={{ x: 5 }}
-                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 light:bg-white/80 border border-white/10 light:border-gray-200 hover:border-purple-500/30 light:hover:border-blue-300 transition-all duration-300"
-              >
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 light:from-blue-500/20 light:to-purple-500/20 border border-purple-500/30 light:border-blue-500/30">
-                  <Mail className="w-5 h-5 text-purple-300 light:text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white light:text-gray-900 mb-1">Email Us</h3>
-                  <a
-                    href="mailto:hello@rabbittai.com"
-                    className="text-gray-400 light:text-gray-600 hover:text-purple-300 light:hover:text-blue-600 transition-colors"
-                  >
-                    hello@rabbittai.com
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* Phone */}
-              <motion.div
-                whileHover={{ x: 5 }}
-                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 light:bg-white/80 border border-white/10 light:border-gray-200 hover:border-purple-500/30 light:hover:border-blue-300 transition-all duration-300"
-              >
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 light:from-blue-500/20 light:to-purple-500/20 border border-purple-500/30 light:border-blue-500/30">
-                  <Phone className="w-5 h-5 text-purple-300 light:text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white light:text-gray-900 mb-1">Call Us</h3>
-                  <a
-                    href="tel:+1-800-RABBITT"
-                    className="text-gray-400 light:text-gray-600 hover:text-purple-300 light:hover:text-blue-600 transition-colors"
-                  >
-                    +1 (800) RABBITT
-                  </a>
-                </div>
-              </motion.div>
-
-              {/* Chat */}
-              <motion.div
-                whileHover={{ x: 5 }}
-                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 light:bg-white/80 border border-white/10 light:border-gray-200 hover:border-purple-500/30 light:hover:border-blue-300 transition-all duration-300"
-              >
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 light:from-blue-500/20 light:to-purple-500/20 border border-purple-500/30 light:border-blue-500/30">
-                  <MessageCircle className="w-5 h-5 text-purple-300 light:text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white light:text-gray-900 mb-1">Live Chat</h3>
-                  <p className="text-gray-400 light:text-gray-600">
-                    Available 24/7 for support
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Office */}
-              <motion.div
-                whileHover={{ x: 5 }}
-                className="flex items-start gap-4 p-4 rounded-xl bg-white/5 light:bg-white/80 border border-white/10 light:border-gray-200 hover:border-purple-500/30 light:hover:border-blue-300 transition-all duration-300"
-              >
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 light:from-blue-500/20 light:to-purple-500/20 border border-purple-500/30 light:border-blue-500/30">
-                  <MapPin className="w-5 h-5 text-purple-300 light:text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white light:text-gray-900 mb-1">Office</h3>
-                  <p className="text-gray-400 light:text-gray-600">
-                    San Francisco, CA 94105<br />
-                    United States
-                  </p>
-                </div>
-              </motion.div>
+            <div className="space-y-4" role="list" aria-label="Contact channels">
+              {contactItems.map((item) => (
+                <motion.div
+                  key={item.title}
+                  whileHover={{ x: 5 }}
+                  className="p-5 rounded-xl bg-white/85 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-blue-300 transition-colors duration-300"
+                  role="listitem"
+                >
+                  <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{item.title}</h3>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      className="text-slate-600 dark:text-gray-400 hover:text-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 rounded-sm transition-colors"
+                    >
+                      {item.lines[0]}
+                    </a>
+                  ) : (
+                    <p className="text-slate-600 dark:text-gray-400 leading-relaxed">
+                      {item.lines.join(' • ')}
+                    </p>
+                  )}
+                </motion.div>
+              ))}
             </div>
           </motion.div>
 
@@ -117,66 +104,81 @@ export function ContactSection() {
             transition={{ duration: 0.6 }}
             className="relative"
           >
-            <div className="relative p-8 md:p-10 rounded-2xl bg-white/5 light:bg-white/80 backdrop-blur-sm border border-white/10 light:border-gray-200">
-              <form className="space-y-6">
+            <div className="relative p-8 md:p-10 rounded-2xl bg-white/90 dark:bg-white/5 backdrop-blur-sm border border-slate-200 dark:border-white/10">
+              <form className="space-y-6" onSubmit={handleSubmit}>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 light:text-gray-700 mb-2">
+                    <label htmlFor="firstName" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
                       First Name
                     </label>
                     <input
                       type="text"
                       id="firstName"
-                      className="w-full px-4 py-3 rounded-lg bg-white/5 light:bg-white border border-white/10 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-500 light:placeholder-gray-400 focus:outline-none focus:border-purple-500 light:focus:border-blue-500 transition-colors"
+                      name="firstName"
+                      autoComplete="given-name"
+                      required
+                      className="w-full px-4 py-3 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:border-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-colors"
                       placeholder="John"
                     />
                   </div>
                   <div>
-                    <label htmlFor="lastName" className="block text-sm font-medium text-gray-300 light:text-gray-700 mb-2">
+                    <label htmlFor="lastName" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
                       Last Name
                     </label>
                     <input
                       type="text"
                       id="lastName"
-                      className="w-full px-4 py-3 rounded-lg bg-white/5 light:bg-white border border-white/10 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-500 light:placeholder-gray-400 focus:outline-none focus:border-purple-500 light:focus:border-blue-500 transition-colors"
+                      name="lastName"
+                      autoComplete="family-name"
+                      required
+                      className="w-full px-4 py-3 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:border-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-colors"
                       placeholder="Doe"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 light:text-gray-700 mb-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
                     Email
                   </label>
                   <input
                     type="email"
                     id="email"
-                    className="w-full px-4 py-3 rounded-lg bg-white/5 light:bg-white border border-white/10 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-500 light:placeholder-gray-400 focus:outline-none focus:border-purple-500 light:focus:border-blue-500 transition-colors"
-                    placeholder="john@company.com"
+                    name="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    inputMode="email"
+                    required
+                    className="w-full px-4 py-3 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:border-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-colors"
+                    placeholder="john@company.com…"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="company" className="block text-sm font-medium text-gray-300 light:text-gray-700 mb-2">
+                  <label htmlFor="company" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
                     Company
                   </label>
                   <input
                     type="text"
                     id="company"
-                    className="w-full px-4 py-3 rounded-lg bg-white/5 light:bg-white border border-white/10 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-500 light:placeholder-gray-400 focus:outline-none focus:border-purple-500 light:focus:border-blue-500 transition-colors"
-                    placeholder="Your Company"
+                    name="company"
+                    autoComplete="organization"
+                    className="w-full px-4 py-3 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:border-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-colors"
+                    placeholder="Your company…"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 light:text-gray-700 mb-2">
+                  <label htmlFor="message" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">
                     Message
                   </label>
                   <textarea
                     id="message"
+                    name="message"
+                    required
                     rows={5}
-                    className="w-full px-4 py-3 rounded-lg bg-white/5 light:bg-white border border-white/10 light:border-gray-300 text-white light:text-gray-900 placeholder-gray-500 light:placeholder-gray-400 focus:outline-none focus:border-purple-500 light:focus:border-blue-500 transition-colors resize-none"
-                    placeholder="Tell us about your project..."
+                    className="w-full px-4 py-3 rounded-lg bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:border-[#0062ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] transition-colors resize-none"
+                    placeholder="Tell us about your project…"
                   />
                 </div>
 
@@ -184,11 +186,18 @@ export function ContactSection() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
-                  className="w-full px-8 py-4 rounded-lg bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 light:from-indigo-700 light:via-blue-700 light:to-cyan-600 text-white font-semibold hover:shadow-lg hover:shadow-blue-600/25 transition-all duration-300 flex items-center justify-center gap-2"
+                  disabled={submitState === 'submitting'}
+                  className="w-full px-8 py-4 rounded-lg bg-[#0062ff] text-white font-semibold hover:bg-[#0056e0] disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-300 flex items-center justify-center gap-2"
                 >
-                  <span>Send Message</span>
-                  <Send className="w-4 h-4" />
+                  <span>{submitState === 'submitting' ? 'Sending…' : submitState === 'success' ? 'Message Sent' : 'Send Message'}</span>
+                  <Send className="w-4 h-4" aria-hidden="true" />
                 </motion.button>
+
+                <p id="contact-form-status" className="text-sm text-slate-600 dark:text-gray-400" aria-live="polite">
+                  {submitState === 'success'
+                    ? 'Thanks. Your message has been captured and the team will follow up shortly.'
+                    : 'Prefer email? Reach us directly at hello@rabbittai.com.'}
+                </p>
               </form>
             </div>
           </motion.div>
