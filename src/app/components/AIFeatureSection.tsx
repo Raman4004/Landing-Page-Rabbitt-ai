@@ -348,13 +348,13 @@ export function AIFeatureSection() {
                     </div>
 
                     <div className="p-6 md:p-8 lg:p-10">
-                      <div className="group relative h-full min-h-[320px] overflow-hidden rounded-[1.6rem] border border-slate-200/80 dark:border-white/20 bg-white/70 dark:bg-slate-900/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(2,6,23,0.2)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_rgba(2,6,23,0.45)] flex items-center justify-center">
+                      <div className="group relative h-full min-h-[320px] overflow-hidden rounded-[1.6rem] border border-slate-200/80 dark:border-white/20 bg-white/70 dark:bg-slate-900/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(2,6,23,0.2)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_rgba(2,6,23,0.45)]">
                         <motion.img
                           key={feature.id}
                           src={feature.imageSrc}
                           alt={feature.imageAlt}
                           loading="lazy"
-                          className="w-full h-auto max-h-[520px] object-cover object-center transition-transform duration-700 ease-out"
+                          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
                           initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
                           animate={
                             prefersReducedMotion
