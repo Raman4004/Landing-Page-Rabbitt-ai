@@ -354,7 +354,7 @@ export function AIFeatureSection() {
                           src={feature.imageSrc}
                           alt={feature.imageAlt}
                           loading="lazy"
-                          className="w-full h-full object-contain transition-transform duration-700 ease-out"
+                          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
                           initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
                           animate={
                             prefersReducedMotion
