@@ -9,6 +9,7 @@ import dashboardImage from '/images/dashboard.png';
 import aiVoiceImage from '/images/aivoice.png';
 import multilingualImage from '/images/multilang.png';
 import refImage from '/images/REF.png';
+import apiImage from '/images/api.png';
 
 interface MVPFeature {
   id: number;
@@ -74,8 +75,8 @@ const MVP_FEATURES: MVPFeature[] = [
       'Zapier, CRM, and database integration',
       'End-to-end automation pipeline',
     ],
-    imageSrc: aiVoiceImage,
-    imageAlt: 'Workflow automation dashboard with API integrations',
+    imageSrc: apiImage,
+    imageAlt: 'API integrations and workflow automation',
   },
   {
     id: 5,
