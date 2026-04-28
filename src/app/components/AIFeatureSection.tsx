@@ -258,6 +258,44 @@ export function AIFeatureSection() {
 
   const progressPercent = prefersReducedMotion ? 100 : (elapsedMs / AUTO_SLIDE_DURATION_MS) * 100;
 
+  const featureMood = {
+    1: {
+      label: 'Conversation depth',
+      accent: 'from-cyan-500 via-blue-500 to-indigo-500',
+      metrics: ['<500ms', 'Interruptions', 'Human-like'],
+    },
+    2: {
+      label: 'Campaign reach',
+      accent: 'from-emerald-500 via-teal-500 to-cyan-500',
+      metrics: ['Scale', 'Parallel', 'Teams offloaded'],
+    },
+    3: {
+      label: 'Language coverage',
+      accent: 'from-violet-500 via-fuchsia-500 to-blue-500',
+      metrics: ['10+ langs', 'Accent aware', 'India ready'],
+    },
+    4: {
+      label: 'Automation trace',
+      accent: 'from-sky-500 via-blue-500 to-indigo-600',
+      metrics: ['API calls', 'Triggers', 'Live sync'],
+    },
+    5: {
+      label: 'Escalation flow',
+      accent: 'from-amber-500 via-orange-500 to-rose-500',
+      metrics: ['Fallback', 'Context kept', 'Zero dropoff'],
+    },
+    6: {
+      label: 'Performance lens',
+      accent: 'from-lime-500 via-emerald-500 to-cyan-500',
+      metrics: ['CSAT', 'Conversion', 'Actionable'],
+    },
+    7: {
+      label: 'Routing control',
+      accent: 'from-indigo-500 via-blue-500 to-cyan-500',
+      metrics: ['Queues', 'Assignment', 'Load balance'],
+    },
+  } as const;
+
   return (
     <section id="features" className="py-24 px-6 scroll-mt-28" aria-label="MVP features carousel">
       <div className="max-w-[1500px] mx-auto">
@@ -349,8 +387,8 @@ export function AIFeatureSection() {
 
                     <div className="p-6 md:p-8 lg:p-10">
                       <div className="group relative h-full min-h-[320px] overflow-hidden rounded-[1.6rem] border border-slate-200/80 dark:border-white/20 bg-white/70 dark:bg-slate-900/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(2,6,23,0.2)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_rgba(2,6,23,0.45)]">
-                        <div className="w-full h-full p-2 md:p-3 lg:p-4">
-                          <div className="w-full h-full rounded-[1.2rem] overflow-hidden bg-gradient-to-b from-white/70 to-white/40 dark:from-slate-900/40 dark:to-slate-900/20 ring-1 ring-slate-200/70 dark:ring-white/10">
+                        <div className="w-full h-full p-2 md:p-3 lg:p-4 flex flex-col gap-3">
+                          <div className="rounded-[1.2rem] overflow-hidden bg-gradient-to-b from-white/80 to-white/55 dark:from-slate-900/45 dark:to-slate-900/25 ring-1 ring-slate-200/70 dark:ring-white/10">
                             <div className="aspect-[4/3] md:aspect-[16/11] w-full">
                               <motion.img
                                 key={feature.id}
@@ -375,6 +413,41 @@ export function AIFeatureSection() {
                                       ? { duration: AUTO_SLIDE_DURATION_MS / 1000, ease: 'linear' }
                                       : { duration: 0.45, ease: 'easeOut' }
                                 }
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex-1 rounded-[1.2rem] border border-slate-200/80 dark:border-white/10 bg-white/65 dark:bg-slate-950/30 backdrop-blur-md px-4 py-3 md:px-5 md:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col justify-between">
+                            <div className="flex items-center justify-between gap-3">
+                              <div>
+                                <p className="text-[10px] uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">
+                                  {featureMood[feature.id as keyof typeof featureMood].label}
+                                </p>
+                                <p className="mt-1 text-sm md:text-base font-medium text-slate-800 dark:text-slate-200">
+                                  Live framing tuned for {feature.title}
+                                </p>
+                              </div>
+                              <div className={`h-10 w-28 rounded-full bg-gradient-to-r ${featureMood[feature.id as keyof typeof featureMood].accent} opacity-90 shadow-[0_10px_30px_rgba(59,130,246,0.25)]`} />
+                            </div>
+
+                            <div className="mt-4 grid grid-cols-3 gap-2">
+                              {featureMood[feature.id as keyof typeof featureMood].metrics.map((metric) => (
+                                <div
+                                  key={metric}
+                                  className="rounded-[0.95rem] border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/5 px-2.5 py-2 text-center"
+                                >
+                                  <div className="text-[10px] md:text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                    {metric}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="mt-4 h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                              <motion.div
+                                className={`h-full rounded-full bg-gradient-to-r ${featureMood[feature.id as keyof typeof featureMood].accent}`}
+                                animate={{ width: `${progressPercent}%` }}
+                                transition={{ duration: TIMER_TICK_MS / 1000, ease: 'linear' }}
                               />
                             </div>
                           </div>
