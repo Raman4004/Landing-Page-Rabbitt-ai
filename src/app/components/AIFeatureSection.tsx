@@ -349,31 +349,36 @@ export function AIFeatureSection() {
 
                     <div className="p-6 md:p-8 lg:p-10">
                       <div className="group relative h-full min-h-[320px] overflow-hidden rounded-[1.6rem] border border-slate-200/80 dark:border-white/20 bg-white/70 dark:bg-slate-900/40 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(2,6,23,0.2)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_rgba(2,6,23,0.45)]">
-                        <motion.img
-                          key={feature.id}
-                          src={feature.imageSrc}
-                          alt={feature.imageAlt}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
-                          initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
-                          animate={
-                            prefersReducedMotion
-                              ? undefined
-                              : isActive
-                                ? hoveredCard === index
-                                  ? { scale: 1.16 }
-                                  : { scale: [1.03, 1.12] }
-                                : { scale: 1.02 }
-                          }
-                          transition={
-                            prefersReducedMotion
-                              ? undefined
-                              : isActive && hoveredCard !== index
-                                ? { duration: AUTO_SLIDE_DURATION_MS / 1000, ease: 'linear' }
-                                : { duration: 0.45, ease: 'easeOut' }
-                          }
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/28 via-black/5 to-transparent dark:from-black/38 dark:via-black/10" />
+                        <div className="w-full h-full p-2 md:p-3 lg:p-4">
+                          <div className="w-full h-full rounded-[1.2rem] overflow-hidden bg-gradient-to-b from-white/70 to-white/40 dark:from-slate-900/40 dark:to-slate-900/20 ring-1 ring-slate-200/70 dark:ring-white/10">
+                            <div className="aspect-[4/3] md:aspect-[16/11] w-full">
+                              <motion.img
+                                key={feature.id}
+                                src={feature.imageSrc}
+                                alt={feature.imageAlt}
+                                loading="lazy"
+                                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
+                                initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                                animate={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : isActive
+                                      ? hoveredCard === index
+                                        ? { scale: 1.16 }
+                                        : { scale: [1.03, 1.12] }
+                                      : { scale: 1.02 }
+                                }
+                                transition={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : isActive && hoveredCard !== index
+                                      ? { duration: AUTO_SLIDE_DURATION_MS / 1000, ease: 'linear' }
+                                      : { duration: 0.45, ease: 'easeOut' }
+                                }
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
