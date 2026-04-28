@@ -14,8 +14,10 @@ export function BrandLogo({ to = '/', showSuffix = true, size = 'md', className 
   const content = (
     <span className={`inline-flex items-center gap-1.5 md:gap-2 ${className}`}>
       <img
-        src="/rabbitt-ai-logo.png"
+        src="/rabbitt-ai-logo.webp"
         alt="Rabbitt AI logo"
+        width={632}
+        height={600}
         className={`${iconSizeClass} shrink-0 object-contain`}
         loading="eager"
         decoding="async"

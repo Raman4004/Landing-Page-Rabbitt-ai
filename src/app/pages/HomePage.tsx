@@ -7,7 +7,6 @@ import type { IndustryType } from '../components/IndustrySelector';
 import { useTheme } from '../contexts/ThemeContext';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { motion } from 'motion/react';
 import { useLocation } from 'react-router';
 
 const AIFeatureSection = lazy(() =>
@@ -114,64 +113,14 @@ export function HomePage() {
       return;
     }
 
-    let timeoutId: number | undefined;
-    let idleCallbackId: number | undefined;
-    const enableEffects = () => setShowEnhancedEffects(true);
-
-    if ('requestIdleCallback' in window) {
-      const windowWithIdleCallback = window as Window & {
-        requestIdleCallback: (cb: () => void, options?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-      idleCallbackId = windowWithIdleCallback.requestIdleCallback(enableEffects, { timeout: 1200 });
-    } else {
-      timeoutId = window.setTimeout(enableEffects, 800);
-    }
+    const timeoutId = window.setTimeout(() => {
+      setShowEnhancedEffects(true);
+    }, 800);
 
     return () => {
-      if (typeof idleCallbackId === 'number' && 'cancelIdleCallback' in window) {
-        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleCallbackId);
-      }
-
-      if (typeof timeoutId === 'number') {
-        clearTimeout(timeoutId);
-      }
+      clearTimeout(timeoutId);
     };
   }, [isMobile, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
-
-    const preloadSections = () => {
-      void import('../components/AIFeatureSection');
-      void import('../components/TrustedMetricsSection');
-      void import('../components/IndustrySelector');
-      void import('../components/ContactSection');
-    };
-
-    let timeoutId: number | undefined;
-    let idleCallbackId: number | undefined;
-    if ('requestIdleCallback' in window) {
-      const windowWithIdleCallback = window as Window & {
-        requestIdleCallback: (cb: () => void, options?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-      idleCallbackId = windowWithIdleCallback.requestIdleCallback(preloadSections, { timeout: 1600 });
-    } else {
-      timeoutId = window.setTimeout(preloadSections, 1200);
-    }
-
-    return () => {
-      if (typeof idleCallbackId === 'number' && 'cancelIdleCallback' in window) {
-        (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleCallbackId);
-      }
-      if (typeof timeoutId === 'number') {
-        clearTimeout(timeoutId);
-      }
-    };
-  }, []);
 
   const handleSelectIndustry = (industry: IndustryType) => {
     setSelectedIndustry(industry);
@@ -212,16 +161,8 @@ export function HomePage() {
       {/* Light-mode atmosphere overlays */}
       <div className="absolute inset-0 pointer-events-none z-[4] dark:hidden" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_12%,rgba(0,98,255,0.08)_0%,transparent_42%),radial-gradient(circle_at_82%_16%,rgba(59,130,246,0.06)_0%,transparent_48%),radial-gradient(circle_at_48%_76%,rgba(0,98,255,0.03)_0%,transparent_55%)]" />
-        <motion.div
-          className="absolute -top-24 left-[8%] h-[20rem] w-[20rem] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.09)_0%,rgba(59,130,246,0)_72%)]"
-          animate={prefersReducedMotion ? undefined : { x: [0, 26, 0], y: [0, 18, 0], scale: [1, 1.04, 1] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute bottom-[8%] right-[6%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle,rgba(14,165,233,0.08)_0%,rgba(14,165,233,0)_72%)]"
-          animate={prefersReducedMotion ? undefined : { x: [0, -20, 0], y: [0, -22, 0], scale: [1, 1.05, 1] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        <div className="absolute -top-24 left-[8%] h-[20rem] w-[20rem] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.09)_0%,rgba(59,130,246,0)_72%)]" />
+        <div className="absolute bottom-[8%] right-[6%] h-[18rem] w-[18rem] rounded-full bg-[radial-gradient(circle,rgba(14,165,233,0.08)_0%,rgba(14,165,233,0)_72%)]" />
         <div
           className="absolute inset-0 opacity-58"
           style={{
@@ -262,7 +203,16 @@ export function HomePage() {
 
         <main id="main-content" tabIndex={-1}>
           <NewHeroSection />
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={(
+              <div aria-hidden="true">
+                <div className="min-h-[620px]" />
+                <div className="min-h-[380px]" />
+                <div className="min-h-[560px]" />
+                <div className="min-h-[440px]" />
+              </div>
+            )}
+          >
             <AIFeatureSection />
             <TrustedMetricsSection />
             <IndustrySelector onSelectIndustry={handleSelectIndustry} />

@@ -11,11 +11,6 @@ interface LiveDemoSectionProps {
   onClose: () => void;
 }
 
-interface Message {
-  role: 'ai' | 'user';
-  text: string;
-}
-
 const industryData = {
   healthcare: {
     title: 'Healthcare Demo',

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface TypewriterTextProps {
@@ -62,12 +61,7 @@ export function TypewriterText({
     <span className={className}>
       {currentText}
       {!prefersReducedMotion && (
-        <motion.span
-          animate={{ opacity: [1, 0] }}
-          transition={{ duration: 0.7, repeat: Infinity, repeatType: 'reverse' }}
-          className="inline-block w-0.5 h-[0.9em] bg-current ml-1 align-middle"
-          aria-hidden="true"
-        />
+        <span className="inline-block w-0.5 h-[0.9em] bg-current ml-1 align-middle animate-pulse" aria-hidden="true" />
       )}
     </span>
   );

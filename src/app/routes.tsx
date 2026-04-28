@@ -1,14 +1,20 @@
-import { createBrowserRouter } from "react-router";
-import { HomePage } from "./pages/HomePage";
-import { BlogPage } from "./pages/BlogPage";
+import { createBrowserRouter } from 'react-router';
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    Component: HomePage,
+    path: '/',
+    HydrateFallback: () => null,
+    lazy: async () => {
+      const mod = await import('./pages/HomePage');
+      return { Component: mod.HomePage };
+    },
   },
   {
-    path: "/blog",
-    Component: BlogPage,
+    path: '/blog',
+    HydrateFallback: () => null,
+    lazy: async () => {
+      const mod = await import('./pages/BlogPage');
+      return { Component: mod.BlogPage };
+    },
   },
 ]);

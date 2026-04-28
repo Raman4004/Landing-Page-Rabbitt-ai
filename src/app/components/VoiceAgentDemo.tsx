@@ -10,12 +10,6 @@ interface VoiceAgentDemoProps {
   onBack: () => void;
 }
 
-interface Message {
-  role: 'ai' | 'user';
-  text: string;
-  timestamp?: string;
-}
-
 const industryData = {
   healthcare: {
     title: 'Healthcare Demo',

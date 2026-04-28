@@ -3,13 +3,13 @@ import { motion, type PanInfo } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './ui/utils';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import anaImage from '/images/Ana.png';
-import automationManImage from '/images/automationman.png';
-import dashboardImage from '/images/dashboard.png';
-import aiVoiceImage from '/images/aivoice.png';
-import multilingualImage from '/images/multilang.png';
-import refImage from '/images/REF.png';
-import apiImage from '/images/api.png';
+import anaImage from '/images/Ana.webp';
+import automationManImage from '/images/automationman.webp';
+import dashboardImage from '/images/dashboard.webp';
+import aiVoiceImage from '/images/aivoice.webp';
+import multilingualImage from '/images/multilang.webp';
+import refImage from '/images/REF.webp';
+import apiImage from '/images/api.webp';
 
 interface MVPFeature {
   id: number;
@@ -447,7 +447,10 @@ export function AIFeatureSection() {
                                 key={`${feature.id}-${trackIndex}`}
                                 src={feature.imageSrc}
                                 alt={feature.imageAlt}
-                                loading="lazy"
+                                width={1448}
+                                height={1086}
+                                loading={isActive ? 'eager' : 'lazy'}
+                                decoding="async"
                                 className="w-full h-full object-cover object-center transition-transform duration-700 ease-out"
                                 initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
                                 animate={
@@ -507,7 +510,7 @@ export function AIFeatureSection() {
         </div>
 
         <div className="mt-5">
-          <div className="grid grid-cols-6 gap-2">
+          <div className="flex items-center gap-2">
             {MVP_FEATURES.map((feature, idx) => (
               <button
                 key={feature.id}
@@ -517,7 +520,7 @@ export function AIFeatureSection() {
                 }}
                 aria-label={`Go to ${feature.title}`}
                 className={cn(
-                  'h-1.5 rounded-full overflow-hidden transition-colors duration-300 bg-blue-100 dark:bg-slate-800',
+                  'flex-1 h-1.5 rounded-full overflow-hidden transition-colors duration-300 bg-blue-100 dark:bg-slate-800',
                   idx !== activeIndex && 'hover:bg-blue-200 dark:hover:bg-slate-700'
                 )}
               >
@@ -532,6 +535,7 @@ export function AIFeatureSection() {
             ))}
           </div>
         </div>
+
       </div>
     </section>
   );
