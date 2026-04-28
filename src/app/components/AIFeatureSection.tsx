@@ -126,10 +126,11 @@ function clampIndex(value: number, min: number, max: number) {
 export function AIFeatureSection() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const viewportRef = React.useRef<HTMLDivElement>(null);
-  const [currentIndex, setCurrentIndex] = React.useState(0);
+  const [currentPosition, setCurrentPosition] = React.useState(MVP_FEATURES.length);
   const [elapsedMs, setElapsedMs] = React.useState(0);
   const [isDragging, setIsDragging] = React.useState(false);
   const [isAnimating, setIsAnimating] = React.useState(false);
+  const [isSnappingLoop, setIsSnappingLoop] = React.useState(false);
   const [hoveredCard, setHoveredCard] = React.useState<number | null>(null);
   const [autoDirection, setAutoDirection] = React.useState<1 | -1>(1);
   const [viewportWidth, setViewportWidth] = React.useState(0);
@@ -153,46 +154,84 @@ export function AIFeatureSection() {
   const gapPx = safeWidth < 1024 ? 16 : 24;
   const cardWidth = safeWidth * cardWidthRatio;
   const step = cardWidth + gapPx;
+  const featureCount = MVP_FEATURES.length;
+  const loopedFeatures = React.useMemo(
+    () => [...MVP_FEATURES, ...MVP_FEATURES, ...MVP_FEATURES],
+    []
+  );
+  const loopLength = loopedFeatures.length;
 
   const getXForIndex = React.useCallback(
     (index: number) => safeWidth / 2 - (index * step + cardWidth / 2),
     [cardWidth, safeWidth, step]
   );
 
-  const lastIndex = MVP_FEATURES.length - 1;
-  const targetX = getXForIndex(currentIndex);
+  const activeIndex = ((currentPosition % featureCount) + featureCount) % featureCount;
+  const targetX = getXForIndex(currentPosition);
   const dragRight = getXForIndex(0);
-  const dragLeft = getXForIndex(lastIndex);
+  const dragLeft = getXForIndex(loopLength - 1);
 
-  const setIndex = React.useCallback(
-    (next: number, force = false) => {
-      if (!force && (isAnimating || isDragging)) {
-        return;
+  const getNearestTrackPosition = React.useCallback(
+    (featureIndex: number) => {
+      const candidates = [featureIndex, featureIndex + featureCount, featureIndex + featureCount * 2];
+      return candidates.reduce((closest, candidate) => {
+        const candidateDistance = Math.abs(candidate - currentPosition);
+        const closestDistance = Math.abs(closest - currentPosition);
+        return candidateDistance < closestDistance ? candidate : closest;
+      }, candidates[0]);
+    },
+    [currentPosition, featureCount]
+  );
+
+  const getCircularDirection = React.useCallback(
+    (fromIndex: number, toIndex: number) => {
+      const forwardDistance = (toIndex - fromIndex + featureCount) % featureCount;
+      if (forwardDistance === 0) {
+        return 1;
       }
 
-      const clamped = clampIndex(next, 0, lastIndex);
-      if (clamped === currentIndex) {
+      return forwardDistance <= featureCount / 2 ? 1 : -1;
+    },
+    [featureCount]
+  );
+
+  const moveBy = React.useCallback(
+    (delta: number) => {
+      if (isDragging) {
         return;
       }
 
       if (!prefersReducedMotion) {
         setIsAnimating(true);
       }
-      setCurrentIndex(clamped);
+
+      setCurrentPosition((prev) => prev + delta);
       setElapsedMs(0);
     },
-    [currentIndex, isAnimating, isDragging, lastIndex, prefersReducedMotion]
+    [isDragging, prefersReducedMotion]
+  );
+
+  const jumpToFeature = React.useCallback(
+    (featureIndex: number) => {
+      setAutoDirection(getCircularDirection(activeIndex, featureIndex));
+      if (!prefersReducedMotion) {
+        setIsAnimating(true);
+      }
+      setCurrentPosition(getNearestTrackPosition(featureIndex));
+      setElapsedMs(0);
+    },
+    [activeIndex, getCircularDirection, getNearestTrackPosition, prefersReducedMotion]
   );
 
   const goToPrevious = React.useCallback(() => {
     setAutoDirection(-1);
-    setIndex(currentIndex - 1);
-  }, [currentIndex, setIndex]);
+    moveBy(-1);
+  }, [moveBy]);
 
   const goToNext = React.useCallback(() => {
     setAutoDirection(1);
-    setIndex(currentIndex + 1);
-  }, [currentIndex, setIndex]);
+    moveBy(1);
+  }, [moveBy]);
 
   const handleDragEnd = React.useCallback(
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -201,23 +240,25 @@ export function AIFeatureSection() {
       const flickVelocity = 500;
       if (info.velocity.x <= -flickVelocity) {
         setAutoDirection(1);
-        setIndex(currentIndex + 1, true);
+        moveBy(1);
         return;
       }
 
       if (info.velocity.x >= flickVelocity) {
         setAutoDirection(-1);
-        setIndex(currentIndex - 1, true);
+        moveBy(-1);
         return;
       }
 
       const projectedX = targetX + info.offset.x;
       const rawIndex = (safeWidth / 2 - projectedX - cardWidth / 2) / step;
-      const nearest = clampIndex(Math.round(rawIndex), 0, lastIndex);
-      setAutoDirection(nearest >= currentIndex ? 1 : -1);
-      setIndex(nearest, true);
+      const nearest = clampIndex(Math.round(rawIndex), 0, loopLength - 1);
+      setAutoDirection(nearest >= currentPosition ? 1 : -1);
+      setIsAnimating(true);
+      setCurrentPosition(nearest);
+      setElapsedMs(0);
     },
-    [cardWidth, currentIndex, lastIndex, safeWidth, setIndex, step, targetX]
+    [cardWidth, currentPosition, loopLength, moveBy, safeWidth, step, targetX]
   );
 
   React.useEffect(() => {
@@ -232,31 +273,26 @@ export function AIFeatureSection() {
           return next;
         }
 
-        setCurrentIndex((prevIndex) => {
-          if (MVP_FEATURES.length <= 1) {
-            return prevIndex;
-          }
-
-          const candidate = prevIndex + autoDirection;
-          if (candidate > lastIndex) {
-            setAutoDirection(-1);
-            return Math.max(0, prevIndex - 1);
-          }
-          if (candidate < 0) {
-            setAutoDirection(1);
-            return Math.min(lastIndex, prevIndex + 1);
-          }
-          return candidate;
-        });
+        setCurrentPosition((prevPosition) => prevPosition + autoDirection);
 
         return 0;
       });
     }, TIMER_TICK_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [autoDirection, isAnimating, isDragging, lastIndex, prefersReducedMotion]);
+  }, [autoDirection, featureCount, isAnimating, isDragging, prefersReducedMotion]);
+
+  React.useEffect(() => {
+    if (!isSnappingLoop) {
+      return;
+    }
+
+    const timerId = window.setTimeout(() => setIsSnappingLoop(false), 0);
+    return () => window.clearTimeout(timerId);
+  }, [isSnappingLoop]);
 
   const progressPercent = prefersReducedMotion ? 100 : (elapsedMs / AUTO_SLIDE_DURATION_MS) * 100;
+  const trackTransition = prefersReducedMotion || isSnappingLoop ? { duration: 0 } : SPRING_TRANSITION;
 
   const featureMood = {
     1: {
@@ -309,7 +345,6 @@ export function AIFeatureSection() {
           <button
             type="button"
             onClick={goToPrevious}
-            disabled={isAnimating || isDragging || currentIndex === 0}
             className="w-12 h-12 rounded-full bg-background/85 backdrop-blur-md border border-border shadow-lg flex items-center justify-center hover:scale-105 transition-transform disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
             aria-label="Previous MVP feature"
           >
@@ -318,7 +353,6 @@ export function AIFeatureSection() {
           <button
             type="button"
             onClick={goToNext}
-            disabled={isAnimating || isDragging || currentIndex === lastIndex}
             className="w-12 h-12 rounded-full bg-background/85 backdrop-blur-md border border-border shadow-lg flex items-center justify-center hover:scale-105 transition-transform disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
             aria-label="Next MVP feature"
           >
@@ -335,17 +369,36 @@ export function AIFeatureSection() {
             onDragStart={() => setIsDragging(true)}
             onDragEnd={handleDragEnd}
             animate={{ x: targetX }}
-            transition={prefersReducedMotion ? { duration: 0 } : SPRING_TRANSITION}
+            transition={trackTransition}
             onAnimationStart={() => setIsAnimating(true)}
-            onAnimationComplete={() => setIsAnimating(false)}
+            onAnimationComplete={() => {
+              const lowerBoundary = featureCount;
+              const upperBoundary = featureCount * 2;
+
+              if (currentPosition < lowerBoundary) {
+                setIsSnappingLoop(true);
+                setCurrentPosition(currentPosition + featureCount);
+                setIsAnimating(false);
+                return;
+              }
+
+              if (currentPosition >= upperBoundary) {
+                setIsSnappingLoop(true);
+                setCurrentPosition(currentPosition - featureCount);
+                setIsAnimating(false);
+                return;
+              }
+
+              setIsAnimating(false);
+            }}
             className="flex will-change-transform [transform:translate3d(0,0,0)]"
             style={{ gap: `${gapPx}px` }}
           >
-            {MVP_FEATURES.map((feature, index) => {
-              const isActive = index === currentIndex;
+            {loopedFeatures.map((feature, trackIndex) => {
+              const isActive = trackIndex === currentPosition;
               return (
                 <motion.article
-                  key={feature.id}
+                  key={`${feature.id}-${trackIndex}`}
                   className="relative flex-shrink-0 overflow-hidden rounded-[2rem] min-h-[560px] md:min-h-[620px] border border-blue-200/70 dark:border-blue-500/25 bg-[linear-gradient(145deg,#f8fbff_0%,#eef5ff_40%,#e8f0ff_100%)] dark:bg-[linear-gradient(145deg,#020817_0%,#07142f_55%,#081838_100%)] shadow-[0_24px_70px_rgba(2,6,23,0.13)] dark:shadow-[0_30px_90px_rgba(2,6,23,0.55)] will-change-transform [transform:translate3d(0,0,0)]"
                   style={{ width: `${cardWidth}px` }}
                   animate={
@@ -358,7 +411,7 @@ export function AIFeatureSection() {
                       }
                   }
                   transition={prefersReducedMotion ? { duration: 0 } : SPRING_TRANSITION}
-                  onMouseEnter={() => setHoveredCard(index)}
+                  onMouseEnter={() => setHoveredCard(trackIndex)}
                   onMouseLeave={() => setHoveredCard(null)}
                 >
                   <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_18%_14%,rgba(59,130,246,0.13),transparent_42%),radial-gradient(circle_at_84%_85%,rgba(14,165,233,0.12),transparent_46%)]" />
@@ -391,7 +444,7 @@ export function AIFeatureSection() {
                           <div className="rounded-[1.2rem] overflow-hidden bg-gradient-to-b from-white/80 to-white/55 dark:from-slate-900/45 dark:to-slate-900/25 ring-1 ring-slate-200/70 dark:ring-white/10">
                             <div className="aspect-[4/3] md:aspect-[16/11] w-full">
                               <motion.img
-                                key={feature.id}
+                                key={`${feature.id}-${trackIndex}`}
                                 src={feature.imageSrc}
                                 alt={feature.imageAlt}
                                 loading="lazy"
@@ -401,7 +454,7 @@ export function AIFeatureSection() {
                                   prefersReducedMotion
                                     ? undefined
                                     : isActive
-                                      ? hoveredCard === index
+                                      ? hoveredCard === trackIndex
                                         ? { scale: 1.16 }
                                         : { scale: [1.03, 1.12] }
                                       : { scale: 1.02 }
@@ -409,7 +462,7 @@ export function AIFeatureSection() {
                                 transition={
                                   prefersReducedMotion
                                     ? undefined
-                                    : isActive && hoveredCard !== index
+                                    : isActive && hoveredCard !== trackIndex
                                       ? { duration: AUTO_SLIDE_DURATION_MS / 1000, ease: 'linear' }
                                       : { duration: 0.45, ease: 'easeOut' }
                                 }
@@ -427,7 +480,6 @@ export function AIFeatureSection() {
                                   Live framing tuned for {feature.title}
                                 </p>
                               </div>
-                              <div className={`h-10 w-28 rounded-full bg-gradient-to-r ${featureMood[feature.id as keyof typeof featureMood].accent} opacity-90 shadow-[0_10px_30px_rgba(59,130,246,0.25)]`} />
                             </div>
 
                             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -443,13 +495,6 @@ export function AIFeatureSection() {
                               ))}
                             </div>
 
-                            <div className="mt-4 h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
-                              <motion.div
-                                className={`h-full rounded-full bg-gradient-to-r ${featureMood[feature.id as keyof typeof featureMood].accent}`}
-                                animate={{ width: `${progressPercent}%` }}
-                                transition={{ duration: TIMER_TICK_MS / 1000, ease: 'linear' }}
-                              />
-                            </div>
                           </div>
                         </div>
                       </div>
@@ -468,16 +513,15 @@ export function AIFeatureSection() {
                 key={feature.id}
                 type="button"
                 onClick={() => {
-                  setAutoDirection(idx > currentIndex ? 1 : -1);
-                  setIndex(idx);
+                  jumpToFeature(idx);
                 }}
                 aria-label={`Go to ${feature.title}`}
                 className={cn(
                   'h-1.5 rounded-full overflow-hidden transition-colors duration-300 bg-blue-100 dark:bg-slate-800',
-                  idx !== currentIndex && 'hover:bg-blue-200 dark:hover:bg-slate-700'
+                  idx !== activeIndex && 'hover:bg-blue-200 dark:hover:bg-slate-700'
                 )}
               >
-                {idx === currentIndex ? (
+                {idx === activeIndex ? (
                   <motion.div
                     className="h-full rounded-full bg-gradient-to-r from-[#021237] via-[#0a3a83] to-[#1f67d8]"
                     animate={{ width: `${progressPercent}%` }}
