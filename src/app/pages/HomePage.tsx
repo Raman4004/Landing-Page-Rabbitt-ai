@@ -10,8 +10,11 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { motion } from 'motion/react';
 import { useLocation } from 'react-router';
 
-const ComprehensiveFeatures = lazy(() =>
-  import('../components/ComprehensiveFeatures').then((mod) => ({ default: mod.ComprehensiveFeatures }))
+const AIFeatureSection = lazy(() =>
+  import('../components/AIFeatureSection').then((mod) => ({ default: mod.AIFeatureSection }))
+);
+const TrustedMetricsSection = lazy(() =>
+  import('../components/TrustedMetricsSection').then((mod) => ({ default: mod.TrustedMetricsSection }))
 );
 const IndustrySelector = lazy(() =>
   import('../components/IndustrySelector').then((mod) => ({ default: mod.IndustrySelector }))
@@ -142,7 +145,8 @@ export function HomePage() {
     }
 
     const preloadSections = () => {
-      void import('../components/ComprehensiveFeatures');
+      void import('../components/AIFeatureSection');
+      void import('../components/TrustedMetricsSection');
       void import('../components/IndustrySelector');
       void import('../components/ContactSection');
     };
@@ -259,7 +263,8 @@ export function HomePage() {
         <main id="main-content" tabIndex={-1}>
           <NewHeroSection />
           <Suspense fallback={null}>
-            <ComprehensiveFeatures />
+            <AIFeatureSection />
+            <TrustedMetricsSection />
             <IndustrySelector onSelectIndustry={handleSelectIndustry} />
             {selectedIndustry && (
               <LiveDemoSection industry={selectedIndustry} onClose={handleCloseDemo} />

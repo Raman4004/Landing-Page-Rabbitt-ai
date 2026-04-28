@@ -46,7 +46,7 @@ export function ScrollProgress() {
             window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           }
         }}
-        className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-[#0062ff] shadow-[0_0_30px_rgba(0,98,255,0.28)] light:shadow-[0_8px_30px_rgba(0,98,255,0.24)] flex items-center justify-center text-white hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-transform duration-300 z-50 cursor-pointer"
+        className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-[#0062ff] light:bg-[#050e21] shadow-[0_0_30px_rgba(0,98,255,0.28)] light:shadow-[0_14px_34px_rgba(5,14,33,0.34)] flex items-center justify-center text-white hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-transform duration-300 z-50 cursor-pointer"
         aria-label="Scroll to top"
       >
         <svg

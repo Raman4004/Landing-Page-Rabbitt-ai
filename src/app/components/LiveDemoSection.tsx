@@ -170,7 +170,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200 text-gray-300 light:text-gray-700 hover:bg-white/10 light:hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors text-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 light:bg-[#edf4ff] border border-white/10 light:border-[#c9dbff] text-gray-300 light:text-[#050e21] hover:bg-white/10 light:hover:bg-[#e3eeff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors text-sm"
           >
             <X className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Close Demo</span>
@@ -184,11 +184,11 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-          <GlassCard hover={false} className="p-4 md:p-8">
+          <GlassCard hover={false} className="p-4 md:p-8 dark:bg-white/5 dark:border-white/10 dark:shadow-[0_16px_40px_-20px_rgba(2,6,23,0.5)] light:bg-[linear-gradient(155deg,#f9fbff_0%,#eef4ff_44%,#e8f0ff_100%)] light:border-[#c8dafc] light:shadow-[0_20px_65px_rgba(5,14,33,0.12)]">
             {/* Header */}
             <div className="mb-6 md:mb-8">
-              <h3 id="live-demo-heading" className="text-xl md:text-2xl font-bold text-white light:text-gray-900 mb-2">{data.title}</h3>
-              <p className="text-sm md:text-base text-gray-400 light:text-gray-600">{data.subtitle}</p>
+              <h3 id="live-demo-heading" className="text-xl md:text-2xl font-bold text-white light:text-[#050e21] mb-2">{data.title}</h3>
+              <p className="text-sm md:text-base text-gray-400 light:text-[#294063]">{data.subtitle}</p>
             </div>
 
             {/* Call Status */}
@@ -202,21 +202,21 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                       : 'bg-slate-400'
                     }`}
                 />
-                <span className="text-sm text-gray-300 light:text-gray-700 capitalize">
+                <span className="text-sm text-gray-300 light:text-[#1b2f52] capitalize">
                   {demoMode === 'running' ? waveformState : demoMode}
                 </span>
               </div>
               <div className="h-4 w-px bg-white/10 light:bg-gray-300" />
-              <span className="text-sm text-gray-400 light:text-gray-600">Live Call Demo</span>
+              <span className="text-sm text-gray-400 light:text-[#30476a]">Live Call Demo</span>
               <div className="h-4 w-px bg-white/10 light:bg-gray-300" />
-              <span className="text-sm text-gray-400 light:text-gray-600 tabular-nums">
+              <span className="text-sm text-gray-400 light:text-[#30476a] tabular-nums">
                 {new Date(elapsedSeconds * 1000).toISOString().slice(14, 19)}
               </span>
             </div>
 
             {/* Progress */}
             <div className="mb-6">
-              <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-gray-400">
+              <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-gray-400 light:text-[#3b5275]">
                 <span>Conversation Progress</span>
                 <span>{Math.max(0, currentMessageIndex + 1)}/{data.conversation.length} lines</span>
               </div>
@@ -234,7 +234,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0062ff] text-white text-sm font-medium hover:bg-[#0056e0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0062ff] light:bg-[#050e21] text-white text-sm font-medium hover:bg-[#0056e0] light:hover:bg-[#0a1a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors"
                 aria-pressed={demoMode === 'running'}
               >
                 <Play className="w-4 h-4" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                 type="button"
                 onClick={handlePause}
                 disabled={demoMode !== 'running'}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 light:text-[#050e21] text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-pressed={demoMode === 'paused'}
               >
                 <Pause className="w-4 h-4" aria-hidden="true" />
@@ -254,7 +254,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                 type="button"
                 onClick={handleEnd}
                 disabled={demoMode === 'stopped' && currentMessageIndex < 0}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-gray-200 light:text-[#050e21] text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Square className="w-4 h-4" aria-hidden="true" />
                 End
@@ -262,14 +262,14 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
             </div>
 
             {/* Waveform */}
-            <div className="mb-8 p-6 rounded-xl bg-gradient-to-br from-blue-950/30 to-slate-950/30 light:from-blue-100/50 light:to-slate-100/60 border border-blue-500/20 light:border-blue-200">
+            <div className="mb-8 p-6 rounded-xl bg-gradient-to-br from-blue-950/30 to-slate-950/30 dark:bg-none dark:bg-white/5 border border-blue-500/20 dark:border-white/10 light:from-[#eaf1ff] light:to-[#dee9ff] light:border-[#bad1ff]">
               <div className="flex items-center gap-4 mb-4">
                 {waveformState === 'listening' ? (
                   <Mic className="w-6 h-6 text-blue-400 light:text-blue-600 animate-pulse" aria-hidden="true" />
                 ) : (
                   <Volume2 className="w-6 h-6 text-blue-400 light:text-blue-600 animate-pulse" aria-hidden="true" />
                 )}
-                <span className="text-white light:text-gray-900 text-sm">
+                <span className="text-white light:text-[#050e21] text-sm">
                   {demoMode === 'stopped'
                     ? 'Press Start to run the conversation'
                     : waveformState === 'listening'
@@ -291,9 +291,9 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
 
             {/* Live Transcript */}
             <div ref={transcriptRef} className="space-y-4 max-h-96 overflow-y-auto pr-1" role="log" aria-live="polite" aria-relevant="additions text">
-              <h4 className="text-white light:text-gray-900 text-sm font-medium mb-4">Live Transcript</h4>
+              <h4 className="text-white light:text-[#050e21] text-sm font-medium mb-4">Live Transcript</h4>
               {displayedMessages.length === 0 && (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/20 p-4 text-sm text-slate-600 dark:text-gray-400">
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/15 p-4 text-sm text-slate-600 dark:text-gray-400 light:text-[#31486b] dark:bg-white/5">
                   Start the demo to see the conversation flow in real time.
                 </div>
               )}
@@ -312,8 +312,8 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                     className={`
                       max-w-[80%] px-4 py-3 rounded-2xl
                       ${msg.role === 'ai'
-                        ? 'bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-blue-50 light:to-slate-50 border border-blue-500/30 light:border-blue-200 text-white light:text-gray-900'
-                        : 'bg-white/5 light:bg-gray-100 border border-white/10 light:border-gray-200 text-gray-300 light:text-gray-700'
+                        ? 'bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-[#edf4ff] light:to-[#e3edff] border border-blue-500/30 light:border-[#c2d6ff] text-white light:text-[#050e21]'
+                        : 'bg-white/5 light:bg-[#f3f7ff] border border-white/10 light:border-[#d1e1ff] text-gray-300 light:text-[#24395d]'
                       }
                     `}
                   >
@@ -332,7 +332,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
                   animate={{ opacity: 1 }}
                   className="flex justify-start"
                 >
-                  <div className="px-4 py-3 rounded-2xl bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-blue-50 light:to-slate-50 border border-blue-500/30 light:border-blue-200">
+                  <div className="px-4 py-3 rounded-2xl bg-gradient-to-br from-blue-600/20 to-slate-600/20 light:from-[#edf4ff] light:to-[#e3edff] border border-blue-500/30 light:border-[#c2d6ff]">
                     <div className="flex gap-1">
                       <div className="w-2 h-2 rounded-full bg-blue-400 light:bg-blue-600 animate-bounce" style={{ animationDelay: '0ms' }} />
                       <div className="w-2 h-2 rounded-full bg-blue-400 light:bg-blue-600 animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -345,7 +345,7 @@ export function LiveDemoSection({ industry, onClose }: LiveDemoSectionProps) {
 
             {/* Info footer */}
             <div className="mt-8 pt-6 border-t border-white/10 light:border-gray-200">
-              <p className="text-sm text-gray-400 light:text-gray-600 text-center">
+              <p className="text-sm text-gray-400 light:text-[#3a5073] text-center">
                 {isConversationComplete
                   ? 'Conversation complete. You can pause or end, or start again anytime.'
                   : 'This is a simulated demo showing AI capabilities'}

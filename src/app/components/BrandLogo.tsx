@@ -22,7 +22,7 @@ export function BrandLogo({ to = '/', showSuffix = true, size = 'md', className 
       />
 
       <span
-        className={`${textSizeClass} leading-none font-bold tracking-tight bg-gradient-to-r from-[#9FD8FF] via-[#5FAEFF] to-[#0062FF] bg-clip-text text-transparent`}
+        className={`${textSizeClass} leading-none font-bold tracking-tight bg-gradient-to-r from-[#9FD8FF] via-[#5FAEFF] to-[#0062FF] light:from-[#050e21] light:via-[#1d4ed8] light:to-[#3b82f6] bg-clip-text text-transparent`}
         translate="no"
       >
         Rabbitt{showSuffix ? ' AI' : ''}

@@ -1,182 +1,232 @@
+import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import {
-  MessageSquare,
-  Brain,
-  Zap,
-  Clock,
-  Users,
-  BarChart3,
-  Phone,
-  CheckCircle,
-  Settings,
-  Globe,
-  Shield,
-  TrendingUp
-} from 'lucide-react';
+import { Sparkles, Zap, Brain, Workflow, Bot } from 'lucide-react';
 
-const features = [
+interface FeatureCard {
+  id: number;
+  title: string;
+  description: string;
+  videoUrl: string;
+  icon: ReactNode;
+  glowColor: string;
+}
+
+const features: FeatureCard[] = [
   {
-    icon: MessageSquare,
-    title: 'Natural Conversations',
-    description: 'Human-like voice interactions that understand context and intent',
+    id: 1,
+    title: 'Smart Automation',
+    description: 'Automate complex workflows with AI-powered intelligence that learns and adapts to your needs.',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-abstract-digital-waves-7525/1080p.mp4',
+    icon: <Zap className="w-6 h-6" aria-hidden="true" />,
+    glowColor: 'rgba(59, 130, 246, 0.5)',
   },
   {
-    icon: Brain,
-    title: 'AI-Powered Intelligence',
-    description: 'Advanced NLP and machine learning for accurate responses',
+    id: 2,
+    title: 'Neural Processing',
+    description: 'Advanced neural networks process data in real-time, delivering insights at unprecedented speed.',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-blue-particles-flowing-7537/1080p.mp4',
+    icon: <Brain className="w-6 h-6" aria-hidden="true" />,
+    glowColor: 'rgba(168, 85, 247, 0.5)',
   },
   {
-    icon: Zap,
-    title: 'Instant Responses',
-    description: 'Lightning-fast processing with sub-second response times',
+    id: 3,
+    title: 'Workflow Orchestration',
+    description: 'Seamlessly coordinate multiple AI agents to handle complex tasks across your organization.',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-network-of-lines-and-dots-9837/1080p.mp4',
+    icon: <Workflow className="w-6 h-6" aria-hidden="true" />,
+    glowColor: 'rgba(236, 72, 153, 0.5)',
   },
   {
-    icon: Clock,
-    title: '24/7 Availability',
-    description: 'Round-the-clock service without breaks or downtime',
+    id: 4,
+    title: 'Intelligent Insights',
+    description: 'Transform raw data into actionable intelligence with our cutting-edge AI analytics engine.',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-glowing-particles-7534/1080p.mp4',
+    icon: <Sparkles className="w-6 h-6" aria-hidden="true" />,
+    glowColor: 'rgba(34, 197, 94, 0.5)',
   },
   {
-    icon: Users,
-    title: 'Multi-Language Support',
-    description: 'Communicate in 50+ languages with native accents',
-  },
-  {
-    icon: BarChart3,
-    title: 'Real-Time Analytics',
-    description: 'Track performance, conversions, and insights instantly',
-  },
-  {
-    icon: Phone,
-    title: 'Omnichannel Integration',
-    description: 'Seamlessly works across phone, web, and messaging apps',
-  },
-  {
-    icon: CheckCircle,
-    title: 'Task Automation',
-    description: 'Automate bookings, CRM updates, and follow-ups',
-  },
-  {
-    icon: Settings,
-    title: 'Custom Workflows',
-    description: 'Build tailored conversation flows for your business',
-  },
-  {
-    icon: Globe,
-    title: 'Global Reach',
-    description: 'Scale to millions of conversations worldwide',
-  },
-  {
-    icon: Shield,
-    title: 'Enterprise Security',
-    description: 'Bank-level encryption and compliance (GDPR, HIPAA)',
-  },
-  {
-    icon: TrendingUp,
-    title: 'ROI Optimization',
-    description: 'Maximize conversions with AI-driven insights',
+    id: 5,
+    title: 'AI Assistants',
+    description: 'Deploy specialized AI assistants that understand context and deliver personalized experiences.',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-abstract-technology-background-7528/1080p.mp4',
+    icon: <Bot className="w-6 h-6" aria-hidden="true" />,
+    glowColor: 'rgba(249, 115, 22, 0.5)',
   },
 ];
 
+const stats = [
+  { value: '99.9%', label: 'Uptime SLA' },
+  { value: '<200ms', label: 'Response Time' },
+  { value: '50+', label: 'Languages' },
+  { value: '10M+', label: 'Calls/Month' },
+];
+
 export function ComprehensiveFeatures() {
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+
   return (
-    <section className="relative py-16 md:py-32 px-4 md:px-6 scroll-mt-28" id="features" style={{ contentVisibility: 'auto', containIntrinsicSize: '1200px' }} aria-labelledby="features-heading">
+    <section
+      id="features"
+      className="relative py-20 md:py-28 px-4 md:px-6 scroll-mt-28"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '1500px' }}
+      aria-labelledby="features-heading"
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-10 md:mb-20"
+          className="text-center mb-14 md:mb-16"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-block px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-6"
-          >
-            <span className="text-sm font-semibold text-[#0062ff] dark:text-blue-300">
-              Powerful Features
-            </span>
-          </motion.div>
-
-          <h2 id="features-heading" className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-[#0f172a] via-[#0062ff] to-[#0ea5e9] dark:from-white dark:via-blue-300 dark:to-cyan-200 bg-clip-text text-transparent text-balance">
-            Everything You Need to Scale
+          <h2 id="features-heading" className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6">
+            AI-Powered Features
           </h2>
-          <p className="text-lg md:text-xl text-slate-600 dark:text-gray-400 max-w-3xl mx-auto">
-            Built for enterprise performance with features that drive real business results
+          <p className="text-lg sm:text-xl text-slate-600 dark:text-gray-400 max-w-3xl mx-auto">
+            Experience the future of automation with our intelligent platform designed to transform your workflow
           </p>
         </motion.div>
 
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {features.map((feature, index) => (
             <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
+              key={feature.id}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.05 }}
-              whileHover={{ y: -8, transition: { duration: 0.2 } }}
-              className="group relative"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.08 }}
+              onHoverStart={() => setHoveredCard(feature.id)}
+              onHoverEnd={() => setHoveredCard(null)}
+              className="relative group"
             >
-              {/* Glass Card */}
-              <div className="relative h-full p-5 md:p-8 rounded-xl md:rounded-2xl bg-white/85 dark:bg-white/5 backdrop-blur-sm border border-slate-200 dark:border-white/10 hover:bg-white dark:hover:bg-white/10 hover:border-blue-300 transition-colors duration-300 overflow-hidden">
-                {/* Gradient Overlay on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-opacity duration-300" />
-
-                <div className="relative z-10">
-                  {/* Icon */}
-                  <div className="mb-3 md:mb-4 inline-flex p-2.5 md:p-3 rounded-lg md:rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30 group-hover:scale-110 transition-transform duration-300">
-                    <feature.icon className="w-5 h-5 md:w-6 md:h-6 text-[#0062ff] dark:text-blue-300" aria-hidden="true" />
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-lg md:text-xl font-semibold mb-2.5 md:mb-3 text-slate-900 dark:text-white group-hover:text-[#0062ff] transition-colors duration-300">
-                    {feature.title}
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-[0.95rem] md:text-base text-slate-600 dark:text-gray-400 leading-relaxed">
-                    {feature.description}
-                  </p>
+              <div
+                className="relative h-[400px] rounded-3xl overflow-hidden border border-white/20 dark:border-white/15 backdrop-blur-sm"
+                style={{
+                  boxShadow:
+                    hoveredCard === feature.id
+                      ? `0 0 40px ${feature.glowColor}, 0 0 80px ${feature.glowColor}`
+                      : '0 10px 40px rgba(15, 23, 42, 0.25)',
+                }}
+              >
+                <div className="absolute inset-0 overflow-hidden">
+                  <motion.video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                    animate={{
+                      scale: hoveredCard === feature.id ? 1.1 : 1,
+                    }}
+                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                  >
+                    <source src={feature.videoUrl} type="video/mp4" />
+                  </motion.video>
                 </div>
+
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80"
+                  animate={{
+                    opacity: hoveredCard === feature.id ? 0.6 : 0.8,
+                  }}
+                  transition={{ duration: 0.3 }}
+                />
+
+                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/12 via-transparent to-transparent" />
+
+                <div className="relative h-full flex flex-col justify-between p-8">
+                  <motion.div
+                    animate={{
+                      y: hoveredCard === feature.id ? -10 : 0,
+                    }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <motion.div
+                      className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 mb-6"
+                      animate={{
+                        scale: hoveredCard === feature.id ? 1.1 : 1,
+                        rotate: hoveredCard === feature.id ? 5 : 0,
+                      }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div className="text-white">{feature.icon}</div>
+                    </motion.div>
+
+                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+                      {feature.title}
+                    </h3>
+                    <p className="text-white/80 text-base sm:text-lg leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </motion.div>
+
+                  <motion.div
+                    className="flex items-center gap-2 text-white/60"
+                    animate={{
+                      opacity: hoveredCard === feature.id ? 1 : 0,
+                      x: hoveredCard === feature.id ? 0 : -10,
+                    }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <span className="text-sm font-medium">Explore feature</span>
+                    <motion.div
+                      animate={{
+                        x: hoveredCard === feature.id ? [0, 5, 0] : 0,
+                      }}
+                      transition={{
+                        duration: 1,
+                        repeat: hoveredCard === feature.id ? Infinity : 0,
+                        ease: 'easeInOut',
+                      }}
+                    >
+                      →
+                    </motion.div>
+                  </motion.div>
+                </div>
+
+                <motion.div
+                  className="absolute inset-0 rounded-3xl"
+                  style={{
+                    background: `radial-gradient(circle at 50% 50%, ${feature.glowColor} 0%, transparent 70%)`,
+                  }}
+                  animate={{
+                    opacity: hoveredCard === feature.id ? 0.3 : 0,
+                  }}
+                  transition={{ duration: 0.3 }}
+                />
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Stats Section */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-20 md:mt-32 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12"
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="mt-14 md:mt-20"
         >
-          {[
-            { value: '99.9%', label: 'Uptime SLA' },
-            { value: '<200ms', label: 'Response Time' },
-            { value: '50+', label: 'Languages' },
-            { value: '10M+', label: 'Calls/Month' },
-          ].map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              className="text-center"
-            >
-              <div className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-[#0062ff] to-cyan-500 bg-clip-text text-transparent mb-2">
-                {stat.value}
-              </div>
-              <div className="text-sm md:text-base text-slate-600 dark:text-gray-400">
-                {stat.label}
-              </div>
-            </motion.div>
-          ))}
+          <div className="rounded-3xl border border-blue-300/25 dark:border-blue-500/20 bg-[linear-gradient(160deg,rgba(3,7,18,0.96)_0%,rgba(7,17,38,0.95)_45%,rgba(3,12,38,0.97)_100%)] p-5 md:p-8 shadow-[0_20px_80px_rgba(2,6,23,0.45)]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: index * 0.1 }}
+                  className="rounded-2xl border border-blue-400/20 bg-black/35 px-4 py-5 md:px-5 md:py-6 text-center"
+                >
+                  <div className="text-3xl md:text-4xl font-bold text-[#2f87ff] mb-2">
+                    {stat.value}
+                  </div>
+                  <div className="text-sm md:text-base text-blue-100/75">
+                    {stat.label}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
         </motion.div>
       </div>
     </section>

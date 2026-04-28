@@ -45,11 +45,11 @@ export function Navigation() {
             <Link to="/#industry-selector" className={navLinkClass}>
               Demo
             </Link>
-            <Link to="/blog" className={navLinkClass}>
-              Blog
-            </Link>
             <Link to="/#contact" className={navLinkClass}>
               Contact
+            </Link>
+            <Link to="/blog" className={navLinkClass}>
+              Blog
             </Link>
           </motion.div>
 
@@ -71,11 +71,8 @@ export function Navigation() {
                 <Moon className="w-[18px] h-[18px] text-slate-700" aria-hidden="true" />
               )}
             </button>
-            <Link to="/#contact" className="hidden sm:block text-sm md:text-[15px] text-slate-700 dark:text-gray-200 hover:text-[#0062ff] dark:hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200 px-2.5 py-1.5 font-medium rounded-md">
+            <Link to="/#contact" className="hidden sm:block text-sm md:text-[15px] bg-[#050e21] text-white hover:bg-[#0a1a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#050e21] focus-visible:outline-offset-2 transition-colors duration-200 px-4 py-2 font-semibold rounded-xl">
               Sign In
-            </Link>
-            <Link to="/#contact" className="hidden min-[430px]:block text-sm md:text-[15px] px-3.5 sm:px-5 md:px-6 py-2 md:py-2.5 rounded-lg bg-[#0062ff] text-white font-semibold hover:bg-[#0056e0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-200 shadow-lg shadow-blue-700/20">
-              Get Started
             </Link>
             <button
               type="button"
@@ -103,12 +100,12 @@ export function Navigation() {
           className="md:hidden mt-2.5 max-w-7xl mx-auto rounded-2xl border border-slate-200 dark:border-white/15 bg-white/90 dark:bg-[#0a0416]/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,23,0.12)] p-2.5"
           id="mobile-navigation-menu"
         >
-          <div className="flex flex-col">
-            <Link to="/#features" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Features</Link>
-            <Link to="/#industry-selector" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Demo</Link>
-            <Link to="/blog" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Blog</Link>
-            <Link to="/#contact" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Contact</Link>
-          </div>
+           <div className="flex flex-col">
+             <Link to="/#features" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Features</Link>
+             <Link to="/#industry-selector" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Demo</Link>
+             <Link to="/#contact" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Contact</Link>
+             <Link to="/blog" onClick={() => setMobileMenuOpen(false)} className={mobileNavLinkClass}>Blog</Link>
+           </div>
         </motion.div>
       )}
     </motion.nav>

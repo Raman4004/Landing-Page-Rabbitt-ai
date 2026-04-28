@@ -5,8 +5,8 @@ import { FormEvent, useState } from 'react';
 const contactItems: Array<{ title: string; lines: string[]; href?: string }> = [
   {
     title: 'Email Us',
-    lines: ['hello@rabbittai.com'],
-    href: 'mailto:hello@rabbittai.com',
+    lines: ['voice@rabbitt.ai'],
+    href: 'mailto:voice@rabbitt.ai',
   },
   {
     title: 'Call Us',
@@ -14,12 +14,8 @@ const contactItems: Array<{ title: string; lines: string[]; href?: string }> = [
     href: 'tel:+1-800-RABBITT',
   },
   {
-    title: 'Live Chat',
-    lines: ['Available 24/7 for support'],
-  },
-  {
     title: 'Office',
-    lines: ['San Francisco, CA 94105', 'United States'],
+    lines: ['Location: No. 7/25, 3rd Floor, Kirti Nagar Industrial Area, New Delhi - 1100015, Kirti Nagar Metro Station (Falls on Blue Line & Green Line)'],
   },
 ];
 
@@ -187,7 +183,7 @@ export function ContactSection() {
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={submitState === 'submitting'}
-                  className="w-full px-8 py-4 rounded-lg bg-[#0062ff] text-white font-semibold hover:bg-[#0056e0] disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-300 flex items-center justify-center gap-2"
+                  className="w-full px-8 py-4 rounded-lg bg-[#0062ff] light:bg-[#050e21] text-white font-semibold hover:bg-[#0056e0] light:hover:bg-[#0a1a3a] disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0062ff] focus-visible:outline-offset-2 transition-colors duration-300 flex items-center justify-center gap-2"
                 >
                   <span>{submitState === 'submitting' ? 'Sending…' : submitState === 'success' ? 'Message Sent' : 'Send Message'}</span>
                   <Send className="w-4 h-4" aria-hidden="true" />
@@ -196,7 +192,7 @@ export function ContactSection() {
                 <p id="contact-form-status" className="text-sm text-slate-600 dark:text-gray-400" aria-live="polite">
                   {submitState === 'success'
                     ? 'Thanks. Your message has been captured and the team will follow up shortly.'
-                    : 'Prefer email? Reach us directly at hello@rabbittai.com.'}
+                    : 'Prefer email? Reach us directly at voice@rabbitt.ai.'}
                 </p>
               </form>
             </div>

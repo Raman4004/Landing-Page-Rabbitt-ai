@@ -38,13 +38,13 @@ export function HeroSection({ onTryDemo }: HeroSectionProps) {
         >
           <button
             onClick={onTryDemo}
-            className="group relative px-9 py-4 rounded-xl bg-gradient-to-r from-purple-600 via-purple-500 to-purple-600 light:from-orange-500 light:via-amber-500 light:to-orange-500 text-white text-base font-semibold shadow-[0_0_30px_rgba(168,85,247,0.5)] light:shadow-[0_4px_20px_rgba(249,115,22,0.4)] hover:shadow-[0_0_50px_rgba(168,85,247,0.8)] light:hover:shadow-[0_8px_30px_rgba(249,115,22,0.6)] hover:scale-105 transition-all duration-300"
+            className="group relative px-9 py-4 rounded-xl bg-[#050e21] dark:bg-[#0062ff] border border-[#050e21] dark:border-[#0062ff] text-white text-base font-semibold shadow-[0_14px_28px_rgba(5,14,33,0.28)] dark:shadow-[0_14px_28px_rgba(0,98,255,0.32)] hover:bg-[#0a1a3a] hover:border-[#0a1a3a] dark:hover:bg-[#0056e0] dark:hover:border-[#0056e0] hover:scale-105 transition-all duration-300"
           >
             Try Live Demo
           </button>
 
-          <button className="px-9 py-4 rounded-xl bg-transparent border-2 border-white/30 light:border-orange-400/50 text-white light:text-orange-200 text-base font-semibold hover:bg-white/5 light:hover:bg-orange-500/10 hover:border-white/50 light:hover:border-orange-400 backdrop-blur-sm transition-all duration-300 hover:scale-105">
-            Get Started Free
+          <button className="px-9 py-4 rounded-xl bg-[#050e21] dark:bg-[#0062ff] border border-[#050e21] dark:border-[#0062ff] text-white text-base font-semibold hover:bg-[#0a1a3a] hover:border-[#0a1a3a] dark:hover:bg-[#0056e0] dark:hover:border-[#0056e0] transition-all duration-300 hover:scale-105">
+            Get Started
           </button>
         </motion.div>
 
@@ -56,16 +56,16 @@ export function HeroSection({ onTryDemo }: HeroSectionProps) {
           className="flex flex-wrap items-center justify-center gap-6 pt-8 text-sm text-gray-400 light:text-[#D4A574]"
         >
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-purple-400 light:bg-orange-400" />
+            <div className="w-1.5 h-1.5 rounded-full bg-[#050e21]" />
             <span>No credit card required</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-purple-400 light:bg-orange-400" />
+            <div className="w-1.5 h-1.5 rounded-full bg-[#050e21]" />
             <span>Setup in 5 minutes</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-purple-400 light:bg-orange-400" />
-            <span>Free 14-day trial</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-[#050e21]" />
+            <span>14-day trial</span>
           </div>
         </motion.div>
       </div>

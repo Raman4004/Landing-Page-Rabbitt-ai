@@ -1,5 +1,4 @@
 import { motion } from 'motion/react';
-import { GlassCard } from './GlassCard';
 import { Heart, ShoppingBag, GraduationCap, Play } from 'lucide-react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
@@ -77,7 +76,9 @@ export function IndustrySelector({ onSelectIndustry }: IndustrySelectorProps) {
                 onClick={() => onSelectIndustry(industry.id)}
                 aria-label={`Start ${industry.title} live demo`}
               >
-                <GlassCard className="p-6 md:p-8 h-full text-center hover:shadow-[0_20px_60px_-15px_rgba(59,130,246,0.32)]">
+                <div className="relative overflow-hidden rounded-[1.7rem] border border-blue-200/90 dark:border-white/10 bg-[linear-gradient(160deg,#ffffff_0%,#f5f9ff_58%,#edf4ff_100%)] dark:bg-none dark:bg-white/5 dark:backdrop-blur-sm p-6 md:p-8 h-full text-center shadow-[0_16px_45px_-20px_rgba(15,23,42,0.28)] dark:shadow-[0_16px_40px_-20px_rgba(2,6,23,0.5)] group-hover:shadow-[0_24px_55px_-20px_rgba(0,98,255,0.28)] transition-shadow">
+                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_12%,rgba(59,130,246,0.09),transparent_44%),radial-gradient(circle_at_84%_86%,rgba(14,165,233,0.07),transparent_42%)] dark:bg-[radial-gradient(circle_at_20%_12%,rgba(59,130,246,0.1),transparent_45%),radial-gradient(circle_at_84%_86%,rgba(14,165,233,0.08),transparent_43%)]" />
+                  <div className="relative z-10">
                   {/* Icon */}
                   <div className="flex justify-center mb-5 md:mb-6">
                     <div
@@ -89,22 +90,23 @@ export function IndustrySelector({ onSelectIndustry }: IndustrySelectorProps) {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xl md:text-2xl mb-3 md:mb-4 text-slate-900 dark:text-white font-semibold">
+                  <h3 className="text-xl md:text-2xl mb-3 md:mb-4 text-[#050e21] dark:text-white font-semibold">
                     {industry.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-sm md:text-base text-slate-600 dark:text-gray-400 leading-relaxed mb-5 md:mb-6">
+                  <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-5 md:mb-6">
                     {industry.description}
                   </p>
 
                   {/* Demo cue */}
                   <div className="flex justify-center">
-                    <div className="w-11 h-11 rounded-full bg-white dark:bg-white/5 border border-blue-200 dark:border-white/20 flex items-center justify-center shadow-sm">
+                    <div className="w-11 h-11 rounded-full bg-blue-50 border border-blue-200 dark:bg-white/10 dark:border-blue-300/40 flex items-center justify-center shadow-sm">
                       <Play className="w-4 h-4 text-[#0062ff] fill-[#0062ff] dark:text-blue-300 dark:fill-blue-300" aria-hidden="true" />
                     </div>
                   </div>
-                </GlassCard>
+                  </div>
+                </div>
               </motion.button>
             );
           })}
